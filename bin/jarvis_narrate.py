@@ -16,7 +16,7 @@ tipo do último evento. Guardas: uma linha, ≤ 140 caracteres, sem marcador,
 sem markdown, diferente da frase anterior.
 
 CLI:  python jarvis_narrate.py status
-      python jarvis_narrate.py replay <eventos.jsonl> <codex|claude> [modo]
+      python jarvis_narrate.py replay <eventos.jsonl> <codex|claude|opencode> [modo]
 """
 
 from __future__ import annotations
@@ -57,9 +57,9 @@ def log(msg: str) -> None:
 
 # --- templates e guardas ---------------------------------------------------------
 
-_READ_RE = re.compile(r"\b(Read|cat|sed|head|tail|less|bat)\b")
-_SEARCH_RE = re.compile(r"\b(Grep|rg|grep|Glob|find|fd|ag)\b")
-_WEB_RE = re.compile(r"\b(WebSearch|WebFetch|curl|wget|http)\b")
+_READ_RE = re.compile(r"\b(Read|cat|sed|head|tail|less|bat)\b", re.IGNORECASE)
+_SEARCH_RE = re.compile(r"\b(Grep|rg|grep|Glob|find|fd|ag)\b", re.IGNORECASE)
+_WEB_RE = re.compile(r"\b(WebSearch|WebFetch|curl|wget|http)\b", re.IGNORECASE)
 _SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s")
 
 

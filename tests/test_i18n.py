@@ -42,6 +42,13 @@ class AddressTest(unittest.TestCase):
     def test_format_arguments_still_work(self):
         self.assertEqual(T("pt-BR", "opening_project", name="x"), "abrindo o projeto x")
 
+    def test_provider_settings_have_english_text(self):
+        for key in ("quick_provider", "codex_model", "claude_quick_model", "opencode_model"):
+            self.assertIn(key, jarvis_i18n.SETTING_TEXT_EN)
+            label, help_text = jarvis_i18n.SETTING_TEXT_EN[key]
+            self.assertTrue(label.strip() and help_text.strip(), key)
+        self.assertIn("opencode", jarvis_i18n.SETTING_TEXT_EN["quick_provider"][1])
+
     def test_no_placeholder_leaks(self):
         for lang, table in jarvis_i18n.STRINGS.items():
             for key in table:

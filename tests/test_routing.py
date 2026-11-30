@@ -24,16 +24,35 @@ class RoutingTest(unittest.TestCase):
         forbidden.assert_not_called()
 
     def test_profiles_preserve_each_provider_and_permissions(self) -> None:
-        for provider in ('codex', 'claude'):
+        expected = {
+            'codex': ('saved-codex', 'medium'),
+            'claude': ('haiku', 'high'),
+            'opencode': ('opencode-go/beam-free', ''),
+        }
+        for provider, (model, effort) in expected.items():
             for access in ('off', 'ask', 'full'):
                 self.cfg.update(quick_provider=provider, system_access=access,
                                 codex_model='saved-codex', codex_effort='medium', codex_fast=False,
-                                claude_quick_model='haiku', claude_quick_effort='high')
+                                claude_quick_model='haiku', claude_quick_effort='high',
+                                opencode_model='opencode-go/beam-free')
                 profile = build_profiles(self.cfg)['agent_default']
                 self.assertEqual((profile.provider, profile.system_access), (provider, access))
-                self.assertEqual(profile.model, 'saved-codex' if provider == 'codex' else 'haiku')
-                self.assertEqual(profile.effort, 'medium' if provider == 'codex' else 'high')
+                self.assertEqual((profile.model, profile.effort), (model, effort))
                 self.assertFalse(profile.fast)
+
+    def test_opencode_empty_model_keeps_user_config_and_never_borrows_other_keys(self) -> None:
+        self.cfg.update(quick_provider='opencode', opencode_model='',
+                        codex_model='codex-only', claude_quick_model='claude-only')
+        profile = build_profiles(self.cfg)['agent_default']
+        self.assertEqual((profile.model, profile.effort, profile.fast), ('', '', False))
+
+    def test_unavailable_router_falls_back_to_opencode_profile(self) -> None:
+        self.cfg.update(quick_provider='opencode', opencode_model='opencode-go/beam-free', routing_mode='jev')
+        decision = choose_route(self.request, self.cfg, {})
+        profile = resolve_profile(decision, self.cfg)
+        self.assertEqual(decision.reason, 'router_unavailable')
+        self.assertEqual((profile.provider, profile.model, profile.system_access),
+                         ('opencode', 'opencode-go/beam-free', 'ask'))
 
     def test_stt_key_does_not_enable_api(self) -> None:
         self.cfg.update(openai_api_key='fake-stt', api_model='configured')

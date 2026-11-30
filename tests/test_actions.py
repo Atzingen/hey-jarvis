@@ -7,9 +7,14 @@ só aceita <<FIM>>, <<DORMIR>> exige a fala pedindo, apps só de desktop entries
 from __future__ import annotations
 
 import importlib.util
+import json
+import shutil
 import sys
+import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 BIN = Path(__file__).resolve().parent.parent / "bin"
 sys.path.insert(0, str(BIN))
@@ -110,6 +115,77 @@ class BuildAskCallTest(unittest.TestCase):
         self.assertIn("--dangerously-skip-permissions", cmd)
         self.assertNotIn("--restricted", cmd)
 
+
+class BuildOpenCodeAskCallTest(unittest.TestCase):
+    def _profile(self, access: str, model: str = "") -> object:
+        profile = vl.jarvis_routing.build_profiles(
+            vl.CFG | {"quick_provider": "opencode", "system_access": access})["agent_default"]
+        return replace(profile, model=model)
+
+    def test_ask_uses_private_config_and_only_the_consent_tool(self) -> None:
+        vl.SYSTEM_ACCESS = "ask"
+        with tempfile.TemporaryDirectory() as plugin, \
+                patch.object(vl.jarvis_opencode_config, "plugin_dir", return_value=Path(plugin)), \
+                patch.object(vl.jarvis_opencode_config, "configured_model", return_value=""):
+            (Path(plugin) / "index.js").write_text("// plugin")
+            cmd, provider, popen = vl._build_ask_call(
+                "q", self._profile("ask"), Path("/dev/null"), "q", "u-opencode-ask")
+            self.assertEqual(provider, "opencode")
+            self.assertEqual(cmd[:4], ["opencode", "run", "--format", "json"])
+            self.assertIn("--standalone", cmd)
+            self.assertNotIn("--model", cmd)   # empty model keeps the user's config
+            self.assertTrue(cmd[-1].endswith(": q"))
+            env = popen["env"]
+            self.assertEqual(env["OPENCODE_DISABLE_PROJECT_CONFIG"], "1")
+            self.assertEqual(env["OPENCODE_DISABLE_CLAUDE_CODE"], "1")
+            self.assertEqual(env["OPENCODE_DISABLE_CLAUDE_CODE_PROMPT"], "1")
+            config_dir = Path(env["OPENCODE_CONFIG_DIR"])
+            config = json.loads((config_dir / "opencode.json").read_text())
+            self.assertEqual(config["permissions"][0],
+                             {"action": "*", "resource": "*", "effect": "deny"})
+            self.assertIn({"action": "jarvis_run", "resource": "*", "effect": "allow"},
+                          config["permissions"])
+            self.assertEqual(config["mcp"]["servers"]["jarvis"]["environment"]["JARVIS_CTX"],
+                             env["JARVIS_CTX"])
+            self.assertEqual(config["plugins"][0]["package"], plugin)
+            self.assertEqual(config["plugins"][0]["options"]["bridge"],
+                             str(vl.jarvis_opencode_config.CONSENT_BRIDGE))
+            self.assertEqual(config_dir.stat().st_mode & 0o777, 0o700)
+            self.assertEqual((config_dir / "opencode.json").stat().st_mode & 0o777, 0o600)
+            self.assertEqual(popen["cwd"], str(vl.ASK_WORKDIR))
+            Path(env["JARVIS_CTX"]).unlink(missing_ok=True)
+            shutil.rmtree(config_dir)
+
+    def test_off_has_no_consent_tool_or_plugin(self) -> None:
+        vl.SYSTEM_ACCESS = "off"
+        with patch.object(vl.jarvis_opencode_config, "configured_model", return_value=""):
+            cmd, _, popen = vl._build_ask_call(
+                "q", self._profile("off", "provider/chosen"), Path("/dev/null"), "q", "u-opencode-off")
+            self.assertEqual(cmd[cmd.index("--model") + 1], "provider/chosen")
+            env = popen["env"]
+            self.assertNotIn("JARVIS_CTX", env)
+            config_dir = Path(env["OPENCODE_CONFIG_DIR"])
+            config = json.loads((config_dir / "opencode.json").read_text())
+            self.assertEqual(config["model"], "provider/chosen")
+            self.assertNotIn("mcp", config)
+            self.assertNotIn("plugins", config)
+            shutil.rmtree(config_dir)
+
+    def test_full_keeps_the_users_own_config(self) -> None:
+        vl.SYSTEM_ACCESS = "full"
+        cmd, _, popen = vl._build_ask_call(
+            "q", self._profile("full"), Path("/dev/null"), "q", "u-opencode-full")
+        self.assertEqual(cmd[:4], ["opencode", "run", "--format", "json"])
+        self.assertNotIn("--model", cmd)
+        self.assertNotIn("env", popen)
+
+    def test_unsafe_config_refuses_before_any_cli_call(self) -> None:
+        vl.SYSTEM_ACCESS = "ask"
+        profile = self._profile("ask")
+        with patch.object(vl.jarvis_opencode_config, "safe_mode_available", return_value=False):
+            answer, handoff = vl.ask_model("q", profile)
+        self.assertEqual(answer, vl.T(vl.LANG, "access_unavailable", cli="opencode"))
+        self.assertIsNone(handoff)
 
 
 class OutputBoundsTest(unittest.TestCase):

@@ -107,6 +107,7 @@ implicitly selects a paid API.
 | `github.com/dscripka/openWakeWord/releases` | install only — the ONNX wake-word/feature models, **fixed release `v0.5.1`, every file verified against its sha256** before use (openwakeword's own unpinned `download_models()` is never called) |
 | `huggingface.co` (`Systran/faster-whisper-*`, `dropbox-dash/faster-whisper-large-v3-turbo`) | **when the voice service starts** with local recognition, or the first time Nemotron/OpenAI fall back to it — Whisper weights, fetched at a **fixed commit** (`jarvis_stt.WHISPER_REVISIONS`) into `~/.local/share/jarvis/models/whisper/`; CTranslate2 loads `model.bin` as data, no Python is executed from it |
 | Anthropic / OpenAI backends of the **user's own** `claude` / `codex` CLIs | requests routed to the agent — the question, the conversation history and (in `ask`/`full`) whatever the model reads on the machine go to the provider the user is logged into |
+| Provider configured in the **user's own** `opencode` CLI (`quick_provider = "opencode"`) | requests routed to that agent — the question, the conversation history and (in `ask`/`full`) whatever the model reads on the machine go to the provider configured in the user's OpenCode config. Jarvis ships no credentials, provider package or model; OpenCode **2.4.3 or newer** is required — that is the version whose permission policies, plugin hooks and JSON event shapes were verified here |
 | `api.openai.com` | (1) `stt_provider = "openai"`, or `auto` **without a CUDA GPU and with** `openai_api_key` set: the speech audio, plus the vocabulary hints as `keywords` (only with `gpt-live-transcribe` and while `stt_vocabulary_enabled` is on): the user's `stt_vocabulary`, or, when it is empty, the built-in terms and the names of the project folders in `dev_dir`; (2) progress narration when `narration = "openai"`, or `auto` **without** a local Ollama+GPU and **with** a key: the question and the model's tool-event summaries. Never contacted without a key |
 | `127.0.0.1:11434` (Ollama) | `dictation_polish`, and progress narration when `narration = "local"`/`auto` with a local model + GPU (a warm-up request at conversation start) |
 
@@ -156,6 +157,7 @@ their own settings.
 | `pypi.org`, `download.pytorch.org/whl/cpu` | Only `jarvis router install-local`: the classifier's own venv from `requirements-router-local.lock` (`--require-hashes --no-deps`; PyTorch CPU wheels come from the PyTorch index). |
 | CPU classifier child | Explicit `local` mode and prior installation. `CUDA_VISIBLE_DEVICES` is empty; PyTorch is a CPU wheel; model loading uses local files with Hugging Face offline mode. The process exits after inactivity. |
 | Local Codex app-server / Claude background session and tmux | Native agent execution using the existing subscription login. No response API credential is required. Sessions have explicit provider, conversation, directory and permission identities. |
+| Local OpenCode session (CLI API and `opencode --session` in a terminal) | Native agent execution with `quick_provider = "opencode"` and the user's own login; Jarvis generates a private, 0600 config in a 0700 work directory and, only for `ask`, loads its own local consent plugin. No response API credential is required. The session has the same explicit provider, conversation, directory and permission identity as the other agents. |
 
 The optional classifier environment has its own complete hash-locked dependency
 set, `requirements-router-local.lock`; it is not installed by `install.sh` and
@@ -199,6 +201,29 @@ Voice input is literal bracketed paste over a private tmux socket; terminal
 control characters are escaped and text never becomes shell code. Voice waits
 while an attached terminal owns the input.
 
+OpenCode has no CLI flag equivalent to `--restricted` or
+`--ignore-user-config`: it always merges global, project and system
+configuration. Restricted OpenCode sessions therefore run from a private work
+directory with a Jarvis-generated `opencode.json` (0600 in a 0700 directory):
+deny-all permission rules, no user MCP server or skill, hard `tool.use`,
+`mcp.use`, `skill.use` and `plugin.use` policies that only keep Jarvis's own
+consent tool/plugin, and the exact native session ID on every call. Restricted
+processes also set `OPENCODE_DISABLE_CLAUDE_CODE=1` and
+`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`, so ambient `~/.claude/CLAUDE.md` and
+project Claude instructions cannot enter the prompt. In `ask`,
+the only tool the model gets is `run(command)` from `jarvis_consent_mcp.py`; a
+local Jarvis plugin verifies each permission evaluation against the current
+native turn through `bin/jarvis_consent_bridge.py` before allowing anything.
+The bridge binds every hook event to the session's exact native ID and reads
+turn state from the private session record; it never calls back into the
+OpenCode server from inside a permission hook.
+Because higher-authority OpenCode configuration is evaluated **after** project
+configuration, a system/global rule can lift a project denial: the launcher
+must verify the effective rules it relies on and **refuse** `ask`/`off` on any
+doubt (missing flags, unreadable/unsafe config, plugin unavailable or
+unverifiable denies). It never falls back to a less restricted invocation.
+`full` keeps the user's normal OpenCode setup.
+
 A Claude native session runs in the request directory only under
 `system_access = "full"` and when that directory is not the home directory;
 otherwise it runs in `~/.local/share/jarvis/workdir`. Claude Code asks the user
@@ -229,8 +254,8 @@ matrix for which integrations were exercised live.
 
 ## Model machine access (`system_access`)
 
-Answers come from the coding agents the user already has (Codex CLI and/or
-Claude Code), authenticated with the user's own accounts — this repository
+Answers come from the coding agents the user already has (Codex CLI, Claude
+Code and/or OpenCode CLI), authenticated with the user's own accounts — this repository
 ships no credentials and no API keys. Because the input to those agents is
 **speech** (which can be misrecognized, or spoken by someone else in the room)
 and whatever the model reads, the agents are never given unattended machine
@@ -251,6 +276,23 @@ exact conversation.
 | **`ask`** (default) | The CLI is launched with **every built-in tool removed** and **none of the user's own configuration**: Claude Code `--restricted --tools "" --strict-mcp-config --permission-mode manual --no-session-persistence` (ignores `~/.claude/settings.json`, project/local settings, hooks and plugins; refuses `bypassPermissions`); Codex `--ignore-user-config --ignore-rules --ephemeral --sandbox read-only -c approval_policy=never -c web_search="disabled" -c agents.max_depth=0 -c include_apply_patch_tool=false --disable shell_tool --disable unified_exec --disable view_image --disable multi_agent --disable plugins --disable memories --disable skill_search --disable apps --disable image_generation --disable computer_use --disable browser_use` (no shell tool, no user MCP servers, no sub-agents; Codex's OS sandbox still underneath). The **only** tool either CLI has is `run(command)` from `bin/jarvis_consent_mcp.py` (a 150-line stdio MCP server in this repository): every call — including *reading* a file — shows the **exact bash command line** in the authorization window and runs only after `y`. The command runs as `bash -c` with the text the user saw, in `~/.local/share/jarvis/workdir`, with a **minimal environment** (`PATH`, `HOME`, `XDG_*`, display/session variables only — no API keys or tokens from the service environment), a 60 s timeout, output capped at 64 KB, inside the model call's systemd scope. The launcher refuses to start a model call in this mode if the installed CLI lacks the flags above (it answers "computer access unavailable" instead of falling back to a less restricted invocation). |
 | `full` | The user's own tool with the user's own configuration and no confirmation: Codex `--dangerously-bypass-approvals-and-sandbox`, Claude `--dangerously-skip-permissions`. Opt-in only (`jarvis config set system_access full`); the panel shows the mode in the accent "urgent" colour. Also the only mode in which the `dev-layout` terminals start `claude` with `--dangerously-skip-permissions`. |
 | `off` | Knowledge-only: the same restricted invocations as `ask` but **without** the `run` tool (Claude: `--mcp-config '{"mcpServers":{}}'`; Codex: no MCP server). Desktop-action markers other than `<<FIM>>` are ignored. |
+
+For OpenCode (`quick_provider = "opencode"`, requires **2.4.3 or newer**) the
+same boundary is enforced by the generated config rather than CLI flags:
+
+| `system_access` | OpenCode CLI |
+|---|---|
+| **`ask`** (default) | Every built-in action is denied by generated permission rules and hard policies; the only tool is `run(command)` from `jarvis_consent_mcp.py`, with the same authorization window, minimal environment, 60 s timeout, 64 KB output cap and named systemd scope as the other agents. The local consent plugin may only allow an action after `bin/jarvis_consent_bridge.py` verifies the active Jarvis turn; timeout, cancellation or an unknown turn is a denial. |
+| `full` | The user's own OpenCode configuration and tools, no confirmation. Opt-in only; the panel shows the mode in the "urgent" accent colour. |
+| `off` | Same generated denials as `ask`, without the consent tool and without the consent plugin. |
+
+**Fail closed:** if the installed OpenCode version lacks `--format json` /
+`--session` / `--standalone` or the policies the restricted config relies on,
+if the generated config cannot be written and verified, or if a system/global
+config lifts a denial, Jarvis answers "computer access unavailable" in `ask`
+and `off` rather than running a less restricted command. A missing or
+unverifiable consent plugin is never replaced by OpenCode's own interactive
+permission prompt.
 
 Consent mechanics (`bin/jarvis_consent.py`, `bin/jarvis-consent.py`):
 
@@ -280,7 +322,9 @@ Consent mechanics (`bin/jarvis_consent.py`, `bin/jarvis-consent.py`):
   grant (a decision still pending then counts as allow-once); the handoff and the
   grant check share the session lock. **Nothing is ever persisted** —
   no allow rules are written to any settings file, and the CLIs cannot write
-  their own settings (they have no write tool).
+  their own settings (they have no write tool). The OpenCode consent plugin
+  likewise never uses "allow always"/saved approvals: its decisions are
+  in-memory for the verified turn only.
 - Jarvis announces a pending request by voice and switches the conversation
   window to the AUTHORIZATION phase, so a request can't wait unnoticed.
 

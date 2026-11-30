@@ -51,7 +51,7 @@ Escolha o agente e o idioma:
 
 ```bash
 jarvis config set language pt-BR
-jarvis config set quick_provider codex   # ou claude
+jarvis config set quick_provider codex   # ou claude ou opencode
 jarvis config
 jarvis talk
 ```
@@ -104,7 +104,7 @@ Uma consulta atual depende de ferramentas de busca disponíveis. Quando a rota A
 
 | `routing_mode` | Como decide | O que exige | Se faltar a dependência |
 |---|---|---|---|
-| **`agent` — padrão** | Envia diretamente ao agente escolhido. | Codex **ou** Claude autenticado. | Informa o problema do CLI/login; não depende de outro fornecedor. |
+| **`agent` — padrão** | Envia diretamente ao agente escolhido. | Codex, Claude **ou** OpenCode (2.4.3+) autenticado. | Informa o problema do CLI/login; não depende de outro fornecedor. |
 | `assistant` | Um modelo inicial por API responde diretamente ou pede encaminhamento. | API de respostas explicitamente habilitada, modelo e chave. | Usa o agente por assinatura. |
 | `jev` | O Jev classifica o pedido e o nível de complexidade. | Chave do Jev/TypeSafe. | Usa o agente por assinatura. |
 | `local` | Um classificador opcional decide na CPU. | Instalação separada do GLiNER2.5-multi-Decide. | Usa o agente enquanto o classificador carrega, falha ou está ausente. |
@@ -123,12 +123,14 @@ O roteador classifica a complexidade como baixa, média ou alta. Baixa/média us
 
 | Perfil | Modelo/esforço |
 |---|---|
-| Agente normal | `codex_model` + `codex_effort`, ou `claude_quick_model` + `claude_quick_effort` |
+| Agente normal | `codex_model` + `codex_effort`, ou `claude_quick_model` + `claude_quick_effort`, ou `opencode_model` (vazio mantém a configuração do OpenCode) |
 | Agente forte | `agent_strong_model` + `agent_strong_effort`, do **mesmo provedor** |
 | API normal | `api_model` + `api_effort` |
 | API forte | `api_strong_model` + `api_strong_effort` |
 
 Use identificadores e níveis de esforço aceitos pelo modelo da sua conta. O Jarvis não ativa um modelo pago apenas porque descobriu uma chave.
+
+`quick_provider = "opencode"` exige a CLI do OpenCode **2.4.3 ou mais nova** instalada pelo usuário. Deixe `opencode_model` vazio para manter o modelo de `~/.config/opencode/opencode.json(c)`, ou use `provider/model[#variant]`. Os modos restritos geram uma configuração privada; `ask` adiciona o plugin local de consentimento do Jarvis. O limite de permissões está em [SECURITY.md](SECURITY.md#model-machine-access-system_access).
 
 **“Pense bem” e “think hard” agora são texto comum.** Essas frases não trocam de provedor nem ativam um modo especial. As antigas chaves `deep_model`, `deep_effort`, `handoff_seconds_deep` e `narration_interval_deep` continuam legíveis nos arquivos/perfis para permitir reversão, mas saíram dos controles ativos.
 
@@ -145,7 +147,7 @@ O grupo **Roteamento** reúne modo, API opcional, chave Jev e perfis fortes. As 
 ```toml
 routing_mode = "agent"
 api_provider = "none"
-quick_provider = "codex"       # ou "claude"
+quick_provider = "codex"       # ou "claude" ou "opencode"
 agent_session_mode = "auto"
 ```
 

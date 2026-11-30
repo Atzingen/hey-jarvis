@@ -98,12 +98,13 @@ def current_context() -> dict | None:
     if not context.get('session_id'):
         return {'call_id': CALL_ID, 'question': QUESTION, 'lang': LANG, 'timeout': TIMEOUT, 'native': False}
     try:
+        import jarvis_agent_opencode
         import jarvis_sessions
         jarvis_sessions.SESSIONS_DIR = Path(context['sessions_dir'])
         session = jarvis_sessions.load_session(context['session_id'])
         if session.system_access != 'ask':
             return None
-        active = jarvis_sessions.adapter_for(session.provider).consent_context(session)
+        active = jarvis_agent_opencode.local_consent_context(session)
         if not active.get('call_id'):
             return None
         return context | active | {'native': True}

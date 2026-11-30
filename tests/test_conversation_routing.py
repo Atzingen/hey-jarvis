@@ -255,3 +255,15 @@ class NativeSubmissionIntegrationTest(unittest.TestCase):
         self.adapter.find_turn.assert_called()
         self.adapter.submit.assert_called_once()
         self.legacy.assert_not_called()
+
+    def test_opencode_model_change_retires_the_old_server(self) -> None:
+        self.cfg['quick_provider'] = 'opencode'
+        self.cfg['opencode_model'] = 'new/model'
+        old_profile = build_profiles(self.cfg | {'opencode_model': 'old/model'})['agent_default']
+        request = RouteRequest('old', self.executor.conversation_id, 'Old', (), self.root)
+        old_session = sessions.new_session(request, old_profile, 'native')
+        self.executor.session = old_session
+        with patch.object(conversation, 'retire_session') as retire:
+            self.ask()
+        retire.assert_called_once_with(old_session)
+        self.assertIsNot(self.executor.session, old_session)

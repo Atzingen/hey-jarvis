@@ -25,6 +25,24 @@ class RoutingConfigTest(unittest.TestCase):
             self.assertEqual(config.load(path)["deep_model"], "opus")
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_opencode_is_a_valid_quick_provider(self) -> None:
+        setting = config.BY_KEY["quick_provider"]
+        self.assertIn("opencode", setting.choices)
+        self.assertIn("opencode", setting.help)
+        self.assertEqual(config._coerce(setting, "opencode"), "opencode")
+        with self.assertRaises(ValueError):
+            config._coerce(setting, "unknown-agent")
+
+    def test_opencode_settings_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "config.toml"
+            path.write_text('quick_provider="opencode"\nopencode_model="opencode-go/beam-free"\n')
+            cfg = config.load(path)
+            self.assertEqual((cfg["quick_provider"], cfg["opencode_model"]), ("opencode", "opencode-go/beam-free"))
+            config.save(cfg, path)
+            self.assertEqual(config.load(path)["opencode_model"], "opencode-go/beam-free")
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
     def test_modes_and_secrets_survive_profile_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as folder, patch.object(config, "PROFILES_DIR", Path(folder)):
             cfg = config.defaults()

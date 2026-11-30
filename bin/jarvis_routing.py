@@ -60,14 +60,27 @@ RouterCall = Callable[[RouteRequest], RouteDecision]
 
 
 def build_profiles(cfg: dict) -> dict[str, ExecutionProfile]:
+    """Model/effort/fast settings are provider-specific; never let one provider
+    inherit another's keys. An empty opencode_model keeps the user's own choice."""
     provider = cfg.get('quick_provider', 'codex')
-    codex = provider == 'codex'
+    if provider == 'codex':
+        model = cfg.get('codex_model', '')
+        effort = cfg.get('codex_effort', 'low')
+        fast = bool(cfg.get('codex_fast', True))
+    elif provider == 'claude':
+        model = cfg.get('claude_quick_model', 'sonnet')
+        effort = cfg.get('claude_quick_effort', 'low')
+        fast = bool(cfg.get('claude_fast', False))
+    elif provider == 'opencode':
+        model = str(cfg.get('opencode_model', '') or '').strip()
+        effort = ''
+        fast = False
+    else:
+        # Unknown provider: no guessed model and no inherited credentials/settings.
+        model, effort, fast = '', '', False
     base = ExecutionProfile(
-        'agent_default', 'agent', provider,
-        cfg.get('codex_model' if codex else 'claude_quick_model', '' if codex else 'sonnet'),
-        cfg.get('codex_effort' if codex else 'claude_quick_effort', 'low'),
-        cfg.get('system_access', 'ask'),
-        bool(cfg.get('codex_fast', True)) if codex else bool(cfg.get('claude_fast', False)))
+        'agent_default', 'agent', provider, model, effort,
+        cfg.get('system_access', 'ask'), fast)
     profiles = {base.name: base}
     if cfg.get('agent_strong_model', '').strip():
         profiles['agent_strong'] = replace(base, name='agent_strong', model=cfg['agent_strong_model'],

@@ -1,5 +1,6 @@
 #!/usr/bin/python3
-"""Eventos em streaming dos CLIs (codex --json / claude --output-format stream-json).
+"""Eventos em streaming dos CLIs (codex --json, claude --output-format stream-json,
+opencode run --format json).
 
     parse_line(provider, line) -> (kind, text) | None
         kind: "thinking" | "tool" | "text" | "result"
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -62,6 +64,24 @@ def parse_line(provider: str, line: str):
         if t == "item.completed" and it == "agent_message":
             return ("text", item.get("text", ""))
         if t == "turn.completed":
+            return ("result", "")
+        return None
+
+    if provider == "opencode":
+        # `opencode run --format json`: um objeto por linha. `step_finish` com
+        # reason=tool-calls é só o meio do turno; apenas reason=stop fecha a
+        # resposta. O texto final é o último evento `text` (sem JSON cru na TTS).
+        t = ev.get("type", "")
+        part = ev.get("part") or {}
+        if t == "text" and part.get("type") == "text" and part.get("text"):
+            return ("text", part["text"])
+        if t == "tool_use":
+            state = part.get("state") or {}
+            summary = _tool_summary(part.get("tool") or "tool", state.get("input") or {})
+            return ("tool", _short(summary))
+        if t in ("reasoning", "thinking") and (part.get("text") or part.get("thinking")):
+            return ("thinking", _short(part.get("text") or part.get("thinking")))
+        if t == "step_finish" and part.get("reason") == "stop":
             return ("result", "")
         return None
 
@@ -116,6 +136,78 @@ def read_complete_lines(f, pos: int, max_line: int = DEFAULT_MAX_LINE) -> tuple[
         lines.append(line)
 
 
+def _opencode_final_answer(raw: str, fallback_text: str, max_line: int) -> str:
+    """Rebuild the last OpenCode step, tolerating both snapshots and deltas.
+
+    Text before a tool call is commentary, not the answer. A terminal error or
+    malformed JSON also invalidates earlier commentary instead of speaking it
+    as a successful answer.
+    """
+    parts: dict[str, str] = {}
+    order: list[str] = []
+    anonymous: list[str] = []
+    final = ""
+    failed = False
+    any_json = False
+
+    def current() -> str:
+        return "".join(parts[key] for key in order) + "".join(anonymous)
+
+    def reset() -> None:
+        parts.clear()
+        order.clear()
+        anonymous.clear()
+
+    for line in raw.splitlines():
+        if len(line) > max_line or not line.lstrip().startswith("{"):
+            continue
+        any_json = True
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            failed = True
+            continue
+        if not isinstance(event, dict):
+            continue
+        kind = event.get("type")
+        if kind == "error":
+            failed = True
+            continue
+        part = event.get("part") or {}
+        if not isinstance(part, dict):
+            continue
+        if kind in ("step_start", "tool_use"):
+            reset()
+        elif kind == "text" and part.get("type") == "text" and isinstance(part.get("text"), str):
+            text = part["text"]
+            if not text:
+                continue
+            identifier = part.get("id")
+            if isinstance(identifier, str) and identifier:
+                if identifier not in parts:
+                    order.append(identifier)
+                    parts[identifier] = ""
+                previous = parts[identifier]
+                if text.startswith(previous):
+                    # OpenCode commonly sends a cumulative part snapshot.
+                    parts[identifier] = text
+                else:
+                    # Some providers send deltas for the same part instead.
+                    parts[identifier] = previous + text
+            else:
+                anonymous.append(text)
+        elif kind == "step_finish":
+            if part.get("reason") == "stop":
+                final = current()
+            reset()
+    if failed:
+        return fallback_text
+    answer = final.strip() or current().strip()
+    if answer:
+        return answer
+    return fallback_text if any_json else raw.strip() or fallback_text
+
+
 def final_answer(provider: str, path: Path, fallback_text: str = "",
                  max_bytes: int = DEFAULT_MAX_BYTES, max_line: int = DEFAULT_MAX_LINE) -> str:
     """Resposta final a partir do arquivo de eventos; se não houver JSON de
@@ -126,6 +218,8 @@ def final_answer(provider: str, path: Path, fallback_text: str = "",
             raw = f.read(max_bytes).decode(errors="replace")
     except OSError:
         return fallback_text
+    if provider == "opencode":
+        return _opencode_final_answer(raw, fallback_text, max_line)
     result = None
     last_text = None
     any_json = False
@@ -200,7 +294,11 @@ def follow(path: str, provider: str, pid: int, answer_file: str | None = None,
     print()
     for f in [path, answer_file, question_file] + list(cleanup or []):
         if f and f != "-":
-            Path(f).unlink(missing_ok=True)
+            target = Path(f)
+            if target.is_dir():
+                shutil.rmtree(target, ignore_errors=True)
+            else:
+                target.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

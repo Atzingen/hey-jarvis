@@ -60,6 +60,7 @@ import jarvis_stt
 import jarvis_routing
 import jarvis_conversation_routing
 import jarvis_agent_policy
+import jarvis_opencode_config
 from jarvis_i18n import T
 
 # Tudo que é ajustável vem de ~/.config/jarvis/config.toml (UI: `jarvis config`);
@@ -159,7 +160,7 @@ NARRATION_INTERVAL_DEEP = CFG["narration_interval_deep"]
 # Prompt de sistema compartilhado pelos dois provedores (vazio = padrão do idioma).
 CLAUDE_SYSTEM = jarvis_i18n.system_prompt(LANG, CFG["system_prompt"])
 
-# Perguntas rápidas (não-deep): "codex" (Codex CLI) ou "claude" (Claude Code CLI).
+# Perguntas rápidas (não-deep): "codex", "claude" ou "opencode" (CLI do usuário).
 QUICK_PROVIDER = CFG["quick_provider"]
 
 # Executor pra rodar ask_model em paralelo com o ack falado.
@@ -195,7 +196,10 @@ def sweep_model_tmp(max_age: float = 24 * 3600) -> None:
     for p in MODEL_TMP_DIR.iterdir():
         try:
             if now - p.stat().st_mtime > max_age:
-                p.unlink()
+                if p.is_dir():
+                    shutil.rmtree(p)
+                else:
+                    p.unlink()
         except OSError:
             pass
 
@@ -455,7 +459,8 @@ def action_protocol(access: str, provider: str) -> str:
     resumo do ambiente (quando o modelo pode agir na máquina) e como funciona a
     autorização no modo `ask` — que difere por provedor: o Claude Code pede
     permissão por tool (servidor MCP); o Codex fica em sandbox e propõe
-    comandos pela tool `run` do servidor MCP, que pede consentimento."""
+    comandos pela tool `run` do servidor MCP; o OpenCode usa a mesma tool `run`
+    dentro da configuração restrita gerada pelo Jarvis."""
     projects = ", ".join(list_projects()) or "(none)"
     text = jarvis_i18n.ACTIONS_PROTOCOL[LANG].format(projects=projects)
     if access in ("full", "ask"):
@@ -692,21 +697,36 @@ CODEX_DISABLED_FEATURES = ("shell_tool", "unified_exec", "view_image", "multi_ag
 # Flags que o modo seguro exige do CLI; sem elas o acesso fica indisponível
 # (fail closed), nunca degrada pra uma invocação sem restrição.
 CLI_REQUIRED_FLAGS = {"claude": ("--restricted", "--strict-mcp-config", "--tools"),
-                      "codex": ("--ignore-user-config", "--ignore-rules", "--disable", "--sandbox")}
+                      "codex": ("--ignore-user-config", "--ignore-rules", "--disable", "--sandbox"),
+                      "opencode": jarvis_opencode_config.REQUIRED_RUN_FLAGS}
 _cli_ok_cache: dict[str, bool] = {}
 
 
-def cli_supports_safe_mode(provider: str) -> bool:
+def _cli_help_args(provider: str) -> list[str]:
+    if provider == "claude":
+        return ["claude", "--help"]
+    if provider == "opencode":
+        return ["opencode", "run", "--help"]
+    return ["codex", "exec", "--help"]
+
+
+def cli_supports_safe_mode(provider: str,
+                           profile: jarvis_routing.ExecutionProfile | None = None) -> bool:
     # a política vem antes do cache: um MCP posto em /etc/codex com o serviço no ar também vale
     if provider == "codex" and jarvis_agent_policy.codex_system_mcp_servers():
         return False   # /etc/codex/config.toml traria tools fora do consentimento
+    if provider == "opencode":
+        # versão, flags, plugin e fontes de configuração efetivas (nada de
+        # herdar MCP/policies de /etc, ~/.config ou Console). Falha fecha.
+        return jarvis_opencode_config.safe_mode_available(
+            (profile or default_agent_profile()).system_access,
+            (profile or default_agent_profile()).model)
     if _cli_ok_cache.get(provider):
         return True
-    args = [provider, "--help"] if provider == "claude" else ["codex", "exec", "--help"]
     try:
         # arquivo, não pipe: o Claude Code pode sair antes de despejar o help num pipe
         with tempfile.TemporaryFile(mode="w+") as output:
-            subprocess.run(args, stdout=output, stderr=subprocess.DEVNULL, timeout=20)
+            subprocess.run(_cli_help_args(provider), stdout=output, stderr=subprocess.DEVNULL, timeout=20)
             output.seek(0)
             out = output.read()
     except (OSError, subprocess.TimeoutExpired):
@@ -721,17 +741,19 @@ def _build_ask_call(question: str, profile: jarvis_routing.ExecutionProfile, ans
                     spoken_question: str = "", unit: str = "") -> tuple[list[str], str, dict]:
     """Monta o comando do CLI. Retorna (cmd, provider, kwargs extras do Popen).
 
-    Os dois CLIs rodam em modo JSON por linha no stdout (eventos: comandos
+    Os três CLIs rodam em modo JSON por linha no stdout (eventos: comandos
     executados, raciocínio, mensagens) — é isso que alimenta os "pensamentos"
     na janela. codex ainda escreve a resposta final em `ans` via -o.
 
     system_access:
       full — Claude --dangerously-skip-permissions / Codex --dangerously-bypass-…
-      ask  — Claude em --permission-mode default (sobrescreve o defaultMode das
-             settings do usuário) com --permission-prompt-tool apontando pro
-             servidor MCP de consentimento; Codex em sandbox read-only, e propõe
-             comandos pela tool `run` do servidor MCP (consentimento por comando).
-      off  — os dois sem tool nenhuma (Codex ainda dentro do sandbox read-only).
+             / OpenCode com a configuração normal do usuário.
+      ask  — Claude em --permission-mode default com MCP de consentimento; Codex
+             em sandbox read-only propondo comandos pela tool `run`; OpenCode com
+             OPENCODE_CONFIG_DIR privado, negação de todas as tools e só a tool
+             `run` do mesmo servidor MCP de consentimento.
+      off  — os dois primeiros sem tool nenhuma; OpenCode sem o servidor MCP e
+             sem plugin, com as mesmas negações de permissão.
     """
     access = profile.system_access
     popen: dict = {}
@@ -772,6 +794,34 @@ def _build_ask_call(question: str, profile: jarvis_routing.ExecutionProfile, ans
             else:
                 cmd += ["--mcp-config", json.dumps({"mcpServers": {}})]
         return cmd, "claude", popen
+    if profile.provider == "opencode":
+        system = CLAUDE_SYSTEM + action_protocol(access, "opencode")
+        prompt = f"{system}\n\n{'User said' if LANG == 'en' else 'Fala do usuário'}: {question}"
+        cmd = ["opencode", "run", "--format", "json", "--standalone"]
+        if profile.model:
+            cmd += ["--model", profile.model]
+        cmd.append(prompt)   # texto como único argv: nunca passa por shell
+        if access != "full":
+            ASK_WORKDIR.mkdir(parents=True, exist_ok=True)
+            config_dir = MODEL_TMP_DIR / f"opencode-{unit}"
+            try:
+                jarvis_opencode_config.write_config(config_dir, access, profile.model, mcp_ctx)
+            except (jarvis_opencode_config.ConfigError, OSError):
+                if mcp_ctx:
+                    mcp_ctx.unlink(missing_ok=True)
+                shutil.rmtree(config_dir, ignore_errors=True)
+                raise
+            env = {**os.environ, "OPENCODE_CONFIG_DIR": str(config_dir),
+                   "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
+                   "OPENCODE_DISABLE_CLAUDE_CODE": "1",
+                   "OPENCODE_DISABLE_CLAUDE_CODE_PROMPT": "1"}
+            env.pop("OPENCODE_CONFIG", None)
+            env.pop("OPENCODE_CONFIG_CONTENT", None)
+            if access == "ask":
+                env["JARVIS_CTX"] = str(mcp_ctx)
+            popen["cwd"] = str(ASK_WORKDIR)
+            popen["env"] = env
+        return cmd, "opencode", popen
     # codex escreve a resposta via -o (stdout traz eventos do agente)
     system = CLAUDE_SYSTEM + action_protocol(access, "codex")
     prompt = f"{system}\n\n{'User said' if LANG == 'en' else 'Fala do usuário'}: {question}"
@@ -865,20 +915,30 @@ def ask_model(question: str, profile: jarvis_routing.ExecutionProfile | None = N
     label = model_label(profile)
     unit = f"jarvis-model-{os.getpid()}-{int(time.time() * 1000) % 10**8}"
     provider_guess = profile.provider
-    if profile.system_access != "full" and not cli_supports_safe_mode(provider_guess):
+    if profile.system_access != "full" and not cli_supports_safe_mode(provider_guess, profile):
         return (T(LANG, "access_unavailable", cli=provider_guess), None)
     ans = private_tmp("jarvis-ans-", ".txt")
     ev = private_tmp("jarvis-ev-", ".jsonl")
     err = private_tmp("jarvis-err-", ".txt")
-
-    cmd, provider, popen_kwargs = _build_ask_call(question, profile, ans, spoken_question, unit)
-    ctx = Path(popen_kwargs.get("env", {}).get("JARVIS_CTX", "")) if popen_kwargs.get("env") else None
+    cleanup_targets: list[Path] = [ans, ev, err]
 
     def cleanup():
-        for p in (ans, ev, err, ctx):
-            if p:
+        for p in cleanup_targets:
+            if p.is_dir():
+                shutil.rmtree(p, ignore_errors=True)
+            else:
                 p.unlink(missing_ok=True)
         jarvis_consent.revoke_grants(unit)
+
+    try:
+        cmd, provider, popen_kwargs = _build_ask_call(question, profile, ans, spoken_question, unit)
+    except (jarvis_opencode_config.ConfigError, OSError):
+        cleanup()
+        return (T(LANG, "access_unavailable", cli=provider_guess), None)
+    env = popen_kwargs.get("env") or {}
+    for key in ("JARVIS_CTX", "OPENCODE_CONFIG_DIR"):
+        if env.get(key):
+            cleanup_targets.append(Path(env[key]))
 
     if shutil.which(cmd[0]) is None:
         cleanup()
@@ -998,8 +1058,9 @@ def ask_model(question: str, profile: jarvis_routing.ExecutionProfile | None = N
                 # HANDOFF_MAX_SECONDS), mas sem "permitir o resto" herdado
                 jarvis_consent.revoke_grants(unit)
                 return ("", {"proc": proc, "answer_file": ans, "events_file": ev, "err_file": err,
-                             "ctx_file": ctx, "provider": provider, "label": label,
-                             "question": question})
+                             "ctx_file": env.get("JARVIS_CTX"),
+                             "config_dir": env.get("OPENCODE_CONFIG_DIR"),
+                             "provider": provider, "label": label, "question": question})
             time.sleep(0.2)
     finally:
         stop_tail.set()
@@ -1022,7 +1083,8 @@ def open_handoff_terminal(handoff: dict) -> None:
 
     # o script follow imprime pergunta/eventos/resposta via safe_text e apaga
     # os arquivos da chamada ao terminar (ctx/err também)
-    extra = [str(p) for p in (handoff.get("err_file"), handoff.get("ctx_file")) if p]
+    extra = [str(p) for p in (handoff.get("err_file"), handoff.get("ctx_file"),
+                              handoff.get("config_dir")) if p]
     shell_cmd = (
         'clear; echo; '
         f'echo "  {T(LANG, "handoff_title")} ({shlex.quote(label)})"; echo; '
@@ -1900,9 +1962,11 @@ def main() -> None:
     jarvis_consent.cancel_all()
     sweep_model_tmp()
     if SYSTEM_ACCESS != "full":
-        for prov in ("claude", "codex"):
-            if shutil.which(prov) and not cli_supports_safe_mode(prov):
-                print(f">> AVISO: {prov} instalado não tem as flags do modo seguro — acesso à máquina indisponível por ele")
+        for prov in ("claude", "codex", "opencode"):
+            profile = jarvis_routing.build_profiles(
+                CFG | {"quick_provider": prov, "system_access": SYSTEM_ACCESS})["agent_default"]
+            if shutil.which(prov) and not cli_supports_safe_mode(prov, profile):
+                print(f">> AVISO: {prov} instalado não tem o modo seguro verificado — acesso à máquina indisponível por ele")
     # sincroniza o modo de escuta com a config (o `jarvis wake` alterna o marcador em runtime)
     if CFG["wake_word_enabled"]:
         WAKE_OFF_FILE.unlink(missing_ok=True)

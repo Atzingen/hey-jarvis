@@ -122,7 +122,7 @@ def load_session(identifier: str) -> SessionRef:
 
 
 def adapter_for(provider: str):
-    if provider not in ('codex', 'claude'):
+    if provider not in ('codex', 'claude', 'opencode'):
         raise SessionUnsupported('unknown_agent_provider')
     return importlib.import_module('jarvis_agent_' + provider)
 
@@ -173,7 +173,12 @@ def submit_turn(session: SessionRef, request: RouteRequest) -> str:
             if previous.get('turn_id'):
                 return previous['turn_id']
             if previous['state'] in ('submitting', 'unknown'):
-                recovered = adapter.find_turn(session, request.request_id)
+                try:
+                    recovered = adapter.find_turn(session, request.request_id)
+                except Exception:
+                    # A failed lookup is still an uncertain submission: let the
+                    # caller retry reconciliation instead of leaking an adapter error.
+                    raise SubmissionUnknown(session) from None
                 if recovered:
                     previous.update(state='submitted', turn_id=recovered)
                     write_record(session.id, record)

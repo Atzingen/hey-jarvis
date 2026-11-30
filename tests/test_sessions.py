@@ -108,6 +108,15 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(sessions.submit_turn(session, self.request), 'recovered-turn')
         self.adapter.submit.assert_called_once()
 
+    def test_a_failed_turn_lookup_stays_retryable(self) -> None:
+        self.adapter.submit.side_effect = TimeoutError('after send')
+        with self.assertRaises(sessions.SubmissionUnknown) as error:
+            sessions.start_session(self.request, self.profile)
+        session = error.exception.session
+        self.adapter.find_turn.side_effect = RuntimeError('api down')
+        with self.assertRaises(sessions.SubmissionUnknown):
+            sessions.submit_turn(session, self.request)
+
     def test_missing_capabilities_falls_back_before_start(self) -> None:
         for key in ('submit', 'attach', 'final_answer', 'access_ask'):
             self.adapter.capabilities.return_value[key] = False
