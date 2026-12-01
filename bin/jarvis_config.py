@@ -154,13 +154,15 @@ SETTINGS: list[Setting] = [
             "A sessão também é trocada quando o prompt de sistema ou o arquivo de contexto mudam.",
             section="advanced", group="Roteamento", min=1, max=168, step=1),
     Setting("quick_provider", "codex", "Agente por assinatura",
-            "codex = OpenAI Codex CLI (login ChatGPT); claude = Claude Code CLI.",
-            group="Modelos", choices=["codex", "claude"]),
+            "codex = OpenAI Codex CLI (login ChatGPT); claude = Claude Code CLI; "
+            "opencode = OpenCode CLI (modelo e provedor da sua configuração OpenCode; requer 2.4.3+).",
+            group="Modelos", choices=["codex", "claude", "opencode"]),
     Setting("system_access", "ask", "Acesso ao computador",
             "ask = o modelo não tem shell nem acesso a arquivos: cada comando que ele quiser "
             "rodar (até ler um arquivo) aparece numa janela pra você autorizar; full = sem "
             "sandbox e sem confirmação (--dangerously-*), só se você confia no que fala perto "
-            "do mic; off = só responde de conhecimento.",
+            "do mic; off = só responde de conhecimento. No opencode os modos restritos "
+            "usam uma configuração gerada e recusam iniciar se não puder ser verificada.",
             group="Modelos", choices=SYSTEM_ACCESS_MODES),
     Setting("codex_model", "", "Modelo do Codex",
             "Vazio usa o default do Codex CLI. Só vale com provedor codex; ←/→ percorre os "
@@ -185,6 +187,11 @@ SETTINGS: list[Setting] = [
     Setting("claude_quick_effort", "low", "Claude — esforço rápido",
             "Esforço de raciocínio nas perguntas rápidas via claude.",
             group="Modelos", choices=EFFORTS),
+    Setting("opencode_model", "", "OpenCode — modelo",
+            "Vazio mantém o modelo definido na sua configuração OpenCode "
+            "(~/.config/opencode/opencode.jsonc ou .json). Preenchido usa provider/model[#variant] "
+            "nas perguntas rápidas quando o provedor é opencode.",
+            group="Modelos", free_choices=True),
     Setting("deep_model", "fable", "\"Pense bem\" — modelo",
             "Sempre via Claude Code CLI. fable = Claude Fable 5 (mais capaz).",
             group="Modelos", choices=CLAUDE_MODELS),

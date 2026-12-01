@@ -47,6 +47,9 @@ class FirstSentence(unittest.TestCase):
 class Templates(unittest.TestCase):
     def test_tool_kinds_pt(self):
         self.assertEqual(narr.template_for("tool", "Read: /etc/hosts", "pt-BR"), "lendo um arquivo")
+        self.assertEqual(narr.template_for("tool", "read: /tmp/a", "pt-BR"), "lendo um arquivo")
+        self.assertEqual(narr.template_for("tool", "glob: **/*.py", "pt-BR"), "procurando no código")
+        self.assertEqual(narr.template_for("tool", "webfetch: https://x", "pt-BR"), "consultando a internet")
         self.assertEqual(narr.template_for("tool", "sed -n 1,20p x.py", "pt-BR"), "lendo um arquivo")
         self.assertEqual(narr.template_for("tool", "Grep: foo", "pt-BR"), "procurando no código")
         self.assertEqual(narr.template_for("tool", "rg -n foo src", "pt-BR"), "procurando no código")

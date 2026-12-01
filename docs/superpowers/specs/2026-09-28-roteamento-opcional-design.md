@@ -190,4 +190,26 @@ instalado aparecem como tais; não interrompem o uso normal.
 - [Anthropic: sessões em background e attach](https://claude.com/blog/agent-view-in-claude-code).
 - [Anthropic: hooks de sessão, ferramentas e conclusão](https://code.claude.com/docs/en/hooks).
 - [TypeSafe: documentação do Jev](https://docs.typesafe.ai/introduction).
-- [Fastino: GLiNER2.5-multi-Decide](https://huggingface.co/fastino/GLiNER2.5-multi-Decide).
+- [Fastino: GLiNER2.5-multi-Decide](https://huggingface.co/fastino/GLiNER2.5-multi-Decide)
+
+## Adendo — OpenCode como terceiro agente (2026-11-29)
+
+Este documento descreve o desenho original, limitado aos CLIs Codex e Claude.
+Ele permanece a fonte dos invariantes: nenhuma chave embutida, `system_access`
+inalterável pelo roteador, nenhum reenvio após submissão incerta, identidade
+explícita de sessão (provedor, conversa, diretório, política) e fallback apenas
+antes do envio. A adição de `quick_provider = "opencode"` **estende**, sem
+substituir, esses invariantes:
+
+- OpenCode é um CLI do próprio usuário, autenticado pela configuração dele; o
+  Jarvis não fornece credenciais nem modelo.
+- Como o CLI não tem sinalizador equivalente a `--restricted` /
+  `--ignore-user-config`, os modos `ask`/`off` usam uma configuração gerada pelo
+  Jarvis (0700/0600) com negações de permissão, políticas `tool.use`/`mcp.use`/
+  `skill.use`/`plugin.use` e apenas a tool `run` do `jarvis_consent_mcp.py`.
+  Um plugin local liga cada avaliação de permissão ao turno nativo atual.
+- Falha em verificar versão, configuração efetiva ou plugin **recusa** `ask`/
+  `off`; nunca degrada para uma invocação menos restrita. Versão mínima
+  examinada: OpenCode 2.4.3.
+- O formato JSONL de `opencode run --format json` não é contrato estável
+  documentado; o parser é versionado e coberto por testes com eventos reais.

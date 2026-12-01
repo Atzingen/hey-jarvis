@@ -70,10 +70,11 @@ OWW_MAX_BYTES=$((32 * 1024 * 1024))      # openWakeWord models are 1–4 MB
 
 SCRIPTS=(voice-launcher voice-launcher.py jarvis jarvis_config.py jarvis-config.py jarvis_i18n.py
          jarvis_stt.py jarvis_nemotron.py jarvis_events.py jarvis_dictate.py jarvis_dictation_stream.py jarvis_narrate.py jarvis-window.py jarvis-conversation.py jarvis-app.py jarvis-panel.py
-         jarvis_consent.py jarvis-consent.py jarvis_consent_mcp.py jarvis_picoh.py dev-layout
+         jarvis_consent.py jarvis-consent.py jarvis_consent_mcp.py jarvis_consent_bridge.py jarvis_picoh.py dev-layout
          jarvis_routing.py jarvis_router_api.py jarvis_router_jev.py jarvis_router_local.py
          jarvis_http.py jarvis_sessions.py jarvis_agent_policy.py jarvis_agent_codex.py
-         jarvis_agent_claude.py jarvis_conversation_routing.py jarvis-router.py)
+         jarvis_agent_claude.py jarvis_agent_opencode.py jarvis_opencode_config.py
+         jarvis_conversation_routing.py jarvis-router.py)
 
 install_runtime_files() {
   local destination_bin="$1" destination_share="$2" file
@@ -81,8 +82,10 @@ install_runtime_files() {
   for file in "${SCRIPTS[@]}"; do
     install -Dm755 "$HERE/bin/$file" "$destination_bin/$file"
   done
-  mkdir -p "$destination_share/app"
+  mkdir -p "$destination_share/app" "$destination_share/plugins"
   cp -rL "$HERE/app/." "$destination_share/app/"
+  rm -rf "$destination_share/plugins/jarvis-consent"
+  cp -rL "$HERE/plugins/jarvis-consent" "$destination_share/plugins/jarvis-consent"
   install -Dm755 "$HERE/scripts/install-router-local.sh" "$destination_share/router-tools/scripts/install-router-local.sh"
   for file in requirements-router-local.txt requirements-router-local.lock; do
     install -Dm644 "$HERE/$file" "$destination_share/router-tools/$file"

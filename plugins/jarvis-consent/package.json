@@ -1,0 +1,8 @@
+{
+  "name": "jarvis-consent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "description": "Jarvis consent hook for OpenCode (deny by default, no interactive prompts)"
+}

@@ -290,11 +290,17 @@ class ConversationExecutor:
             retire_session(self.session)
             self.session = None
         self.cwd = request.cwd
-        if self.session and self.session.provider == 'claude':
+        if self.session and self.session.provider in ('claude', 'opencode'):
             previous = sessions.read_record(self.session.id)['profile']
-            if (previous['model'], previous['effort']) != (profile.model, profile.effort):
-                # Claude's attached TUI has one profile. Keep the old native
-                # session available and create the new profile before sending.
+            # Both backends bind the model at session creation. Keep the old
+            # native session available and create one for the new profile.
+            old = (previous['model'], previous['effort']) if self.session.provider == 'claude' else (previous['model'],)
+            new = (profile.model, profile.effort) if self.session.provider == 'claude' else (profile.model,)
+            if old != new:
+                if self.session.provider == 'opencode':
+                    # OpenCode owns one HTTP server and watchdog per session;
+                    # do not leave the old model's processes orphaned.
+                    retire_session(self.session)
                 self.session = None
         if self.session is None:
             try:

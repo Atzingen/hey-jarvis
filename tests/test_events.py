@@ -83,5 +83,79 @@ class FinalAnswerBounded(unittest.TestCase):
         self.assertEqual(jarvis_events.final_answer("claude", Path("/nonexistent/x.jsonl"), "fb"), "fb")
 
 
+class OpenCodeEvents(unittest.TestCase):
+    """Eventos reais observados em `opencode run --format json` (v2.4.3)."""
+
+    def _path(self, events: list[dict]) -> Path:
+        with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+            for event in events:
+                f.write(json.dumps(event) + "\n")
+        return Path(f.name)
+
+    def test_final_text_is_spoken_without_raw_json(self):
+        path = self._path([
+            {"type": "step_start", "sessionID": "ses_1", "time": 1},
+            {"type": "tool_use", "part": {"type": "tool-use", "tool": "read",
+                                          "state": {"input": {"path": "/tmp/x"},
+                                                    "status": "completed"}}},
+            {"type": "step_finish", "part": {"type": "step-finish", "reason": "tool-calls"}},
+            {"type": "text", "part": {"type": "text", "text": "Quarenta e dois."}},
+            {"type": "step_finish", "part": {"type": "step-finish", "reason": "stop"}},
+        ])
+        self.assertEqual(jarvis_events.final_answer("opencode", path), "Quarenta e dois.")
+
+    def test_last_text_wins_and_intermediate_finish_is_not_an_answer(self):
+        path = self._path([
+            {"type": "text", "part": {"type": "text", "text": "parcial"}},
+            {"type": "step_finish", "part": {"type": "step-finish", "reason": "tool-calls"}},
+            {"type": "text", "part": {"type": "text", "text": "final"}},
+            {"type": "step_finish", "part": {"type": "step-finish", "reason": "stop"}},
+        ])
+        self.assertEqual(jarvis_events.final_answer("opencode", path), "final")
+
+    def test_text_deltas_and_snapshots_are_rebuilt_without_duplication(self):
+        for chunks in (["Quarenta", " e dois."], ["Quarenta", "Quarenta e dois."]):
+            path = self._path([
+                {"type": "step_start", "part": {"type": "step-start", "messageID": "m1"}},
+                *[{"type": "text", "part": {"type": "text", "id": "p1", "messageID": "m1", "text": text}}
+                  for text in chunks],
+                {"type": "step_finish", "part": {"type": "step-finish", "reason": "stop"}},
+            ])
+            self.assertEqual(jarvis_events.final_answer("opencode", path), "Quarenta e dois.")
+
+    def test_terminal_error_discards_earlier_commentary(self):
+        path = self._path([
+            {"type": "text", "part": {"type": "text", "text": "Vou ler o arquivo."}},
+            {"type": "error", "error": {"type": "provider.transport", "message": "connection lost"}},
+        ])
+        self.assertEqual(jarvis_events.final_answer("opencode", path, "falha"), "falha")
+
+    def test_event_mapping(self):
+        parsed = [jarvis_events.parse_line("opencode", json.dumps(event)) for event in [
+            {"type": "text", "part": {"type": "text", "text": "oi"}},
+            {"type": "tool_use", "part": {"tool": "read", "state": {"input": {"path": "/tmp/x"}}}},
+            {"type": "step_finish", "part": {"reason": "tool-calls"}},
+            {"type": "step_finish", "part": {"reason": "stop"}},
+        ]]
+        self.assertEqual(parsed, [("text", "oi"), ("tool", "read: /tmp/x"), None, ("result", "")])
+
+    def test_no_text_gives_fallback_not_json(self):
+        path = self._path([{"type": "step_start", "sessionID": "ses_1"},
+                           {"type": "step_finish", "part": {"reason": "stop"}}])
+        self.assertEqual(jarvis_events.final_answer("opencode", path, "sem resposta"), "sem resposta")
+
+    def test_error_event_never_becomes_spoken_raw_json(self):
+        path = self._path([
+            {"type": "step_start", "sessionID": "ses_1"},
+            {"type": "error", "error": {"type": "provider.free-limit", "message": "429"}},
+        ])
+        self.assertEqual(jarvis_events.final_answer("opencode", path), "")
+
+    def test_truncated_json_event_also_uses_fallback(self):
+        path = self._path([{"type": "step_start"}])
+        path.write_text('{"type":"step_start"')
+        self.assertEqual(jarvis_events.final_answer("opencode", path, "fallback"), "fallback")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -6,12 +6,21 @@ explained in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- **OpenCode agent** (`quick_provider = "opencode"`) on the legacy executor and persistent native
+  sessions, with `opencode_model` left empty by default so the user's own OpenCode model applies.
+  OpenCode 2.4.3+ is required; restricted modes use a private generated config and `ask` adds a local
+  consent plugin, while `full` keeps the user's config. Final answers come from clean event text.
+
 ### Fixed
 
 - **Picoh reconnects without replugging**: when the robot's Pico does not answer the first
   handshake (still booting, port busy), Jarvis tries it again every 30 s for up to 5 minutes;
   before, the robot stayed dark until it was unplugged. Other serial boards are still opened
   only once, because opening the port can reset them.
+- The hash lock no longer installs the yanked `av==18.1.0`: Python 3.11 pins `18.1.1` and
+  Python 3.12+ pins `19.0.2`, both with sha256 hashes.
 
 ## [2.5.0] — 2026-11-27
 

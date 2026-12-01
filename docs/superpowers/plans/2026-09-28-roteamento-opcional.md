@@ -350,3 +350,22 @@ encerrar em um protótipo.
 A condição prioritária de conclusão é o usuário sem chave de API e sem
 classificador continuar usando o Jarvis pelo agente autenticado. O sucesso dos
 backends opcionais nunca compensa uma regressão nesse caminho.
+
+## Adendo — OpenCode como terceiro agente (2026-11-29)
+
+As tarefas acima foram escritas para dois CLIs e permanecem válidas para eles.
+Um terceiro provedor `opencode` segue as mesmas regras de entrega, com estes
+acrescentos de contrato (detalhados no plano atual do projeto):
+
+- manter as chaves de configuração existentes; novas chaves `opencode_*` são
+  adicionadas sem renomear `codex_*` ou `claude_*`;
+- executor legado (`_build_ask_call` + `jarvis_events.py`) e adaptador nativo
+  completo (`capabilities/start/submit/find_turn/events/attach/interrupt/
+  consent_context/stop`), este com ID nativo exato e sem reenvio;
+- plugin de consentimento local + ponte Python, com decisões apenas em memória
+  e validação do turno nativo atual; nada de "permitir sempre" persistido;
+- exigência de versão mínima examinada (OpenCode 2.4.3) e falha fechada se a
+  configuração gerada, as políticas efetivas ou o plugin não puderem ser
+  verificados;
+- matriz de evidências reais própria para `off`/`ask`/`full`, cancelamento,
+  retomada, attach, handoff e negação/timeout de consentimento.
