@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "autcir.hey-er0s",
-  "name": "hey-er0s",
+  "name": "Er0s",
   "version": "2.5.0",
   "author": "Gustavo von Atzingen",
-  "description": "hey-er0s (Er0s): assistente vocale italiano maschile, locale, con OpenCode e accesso al computer. Parola di attivazione e barra Omarchy.",
+  "description": "Er0s: assistente vocale italiano maschile, locale, con OpenCode. Parola di attivazione, barra e pannello Omarchy.",
   "homepage": "https://github.com/autcir/hey-er0s",
   "kinds": [
     "bar-widget"
