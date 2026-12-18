@@ -69,7 +69,7 @@ cmd_toggle_notify() {
     cmd_toggle
     local state
     state=$(cmd_status_short)
-    notify-send -t 1500 "Jarvis" "agora $state" 2>/dev/null || true
+    notify-send -t 1500 "Eros" "adesso $state" 2>/dev/null || true
 }
 
 cmd_status_short() {
@@ -85,16 +85,16 @@ cmd_status() {
         if [ -f "$WAKE_OFF" ]; then
             text="manual"
             alt="manual"
-            tooltip="Jarvis: ativo — só atalhos (wake word desligada)\ndesde $since"
+            tooltip="Eros: attivo — solo scorciatoie (parola di attivazione spenta)\ndal $since"
         else
             text="on"
             alt="on"
-            tooltip="Jarvis: ativo\ndesde $since"
+            tooltip="Eros: attivo\ndal $since"
         fi
     elif [ -f "$MARKER" ]; then
         text="paused"
         alt="paused"
-        tooltip="Jarvis: pausado (reunião detectada)"
+        tooltip="Eros: in pausa (riunione rilevata)"
     elif systemctl --user is-active --quiet "$RESUME_TIMER"; then
         text="paused"
         alt="paused"
@@ -103,18 +103,18 @@ cmd_status() {
         now=$(date +%s)
         left=$((target - now))
         if [ "$left" -gt 3600 ]; then
-            tooltip="Jarvis: pausado\nvolta em $((left/3600))h $(((left%3600)/60))min"
+            tooltip="Eros: in pausa\nriprende tra $((left/3600))h $(((left%3600)/60))min"
         elif [ "$left" -gt 60 ]; then
-            tooltip="Jarvis: pausado\nvolta em $((left/60))min"
+            tooltip="Eros: in pausa\nriprende tra $((left/60))min"
         elif [ "$left" -gt 0 ]; then
-            tooltip="Jarvis: pausado\nvolta em ${left}s"
+            tooltip="Eros: in pausa\nriprende tra ${left}s"
         else
-            tooltip="Jarvis: pausado"
+            tooltip="Eros: in pausa"
         fi
     else
         text="off"
         alt="off"
-        tooltip="Jarvis: parado"
+        tooltip="Eros: fermo"
     fi
     printf '{"text":"%s","alt":"%s","class":"%s","tooltip":"%s"}\n' "$text" "$alt" "$alt" "$tooltip"
 }
@@ -122,13 +122,13 @@ cmd_status() {
 cmd_pause_notify() {
     local dur="${1:-30m}"
     cmd_pause "$dur"
-    notify-send -t 2000 "Jarvis" "pausado por $dur" 2>/dev/null || true
+    notify-send -t 2000 "Eros" "in pausa per $dur" 2>/dev/null || true
 }
 
 cmd_pause() {
     local dur="${1:-}"
     if [ -z "$dur" ]; then
-        echo "uso: jarvis pause <duração>  (ex: 30s, 45m, 1h, 2h30m)" >&2
+        echo "uso: hey-er0s pause <durata>  (ex: 30s, 45m, 1h, 2h30m)" >&2
         return 2
     fi
     cancel_pending_resume
@@ -144,7 +144,7 @@ cmd_pause() {
     if [ -n "$secs" ]; then
         echo $(( $(date +%s) + secs )) > "$RESUME_AT_FILE"
     fi
-    echo "Jarvis pausado. Volta em $dur."
+    echo "Eros in pausa. Riprende tra $dur."
 }
 
 cmd_pause_meeting() {
@@ -179,17 +179,17 @@ cmd_wake() {
         status) if [ -f "$WAKE_OFF" ]; then echo off; else echo on; fi; return 0 ;;
         toggle) if [ -f "$WAKE_OFF" ]; then action=on; else action=off; fi ;;
         on|off) ;;
-        *) echo "uso: jarvis wake on|off|toggle|status" >&2; return 2 ;;
+        *) echo "uso: hey-er0s wake on|off|toggle|status" >&2; return 2 ;;
     esac
     if [ "$action" = off ]; then
         touch "$WAKE_OFF"
         python3 "$bindir/jarvis_config.py" set wake_word_enabled false >/dev/null
-        echo "wake word off — só atalhos (push-to-talk/ditado)"
+        echo "parola di attivazione spenta — solo scorciatoie (parla/dettatura)"
     else
         rm -f "$WAKE_OFF"
         python3 "$bindir/jarvis_config.py" set wake_word_enabled true >/dev/null
         cmd_on
-        echo "wake word on — escutando \"hey jarvis\""
+        echo "parola di attivazione attiva — ascolto «ehi er0s»"
     fi
 }
 
@@ -203,11 +203,11 @@ cmd_dictate() {
         fi
         return 0
     fi
-    case "$action" in start|stop|toggle|cancel) ;; *) echo "uso: jarvis dictate start|stop|toggle|cancel" >&2; return 2 ;; esac
+    case "$action" in start|stop|toggle|cancel) ;; *) echo "uso: hey-er0s dictate start|stop|toggle|cancel" >&2; return 2 ;; esac
     if [ "$action" = start ] && [ -f "$rt/jarvis-dictating" ]; then return 0; fi
     if [ "$action" = stop ] || [ "$action" = cancel ]; then [ -f "$rt/jarvis-dictating" ] || return 0; fi
     if ! is_active; then
-        notify-send -t 2500 "Jarvis" "desligado — ligue o Jarvis para ditar (jarvis on)" 2>/dev/null || true
+        notify-send -t 2500 "Eros" "spento — accendi Eros per dettare (hey-er0s on)" 2>/dev/null || true
         return 1
     fi
     echo "$action" > "$rt/jarvis-dictate.cmd"
@@ -239,7 +239,7 @@ launch_tui() {
             esac
         fi
     done
-    echo "jarvis: nenhum terminal encontrado pra abrir a tela" >&2
+    echo "hey-er0s: nessun terminale disponibile per aprire la finestra" >&2
     return 1
 }
 
@@ -272,7 +272,7 @@ cmd_config() {
     local bindir
     bindir="$(dirname "$(readlink -f "$0")")"
     if [ $# -eq 0 ]; then
-        launch_tui "Jarvis — configuração" python3 "$bindir/jarvis-config.py"
+        launch_tui "Eros — configurazione" python3 "$bindir/jarvis-config.py"
         return
     fi
     exec python3 "$bindir/jarvis_config.py" "$@"
@@ -295,7 +295,7 @@ cmd_picoh() {
         demo)  exec "$(env_python)" "$bindir/jarvis_picoh.py" --demo ;;
         reset) exec "$(env_python)" "$bindir/jarvis_picoh.py" --reset ;;
         fake)  exec "$(env_python)" "$bindir/jarvis_picoh.py" --demo --fake ;;
-        *) echo "uso: jarvis picoh probe|demo|reset|fake" >&2; return 2 ;;
+        *) echo "uso: hey-er0s picoh probe|demo|reset|fake" >&2; return 2 ;;
     esac
 }
 
