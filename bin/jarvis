@@ -189,7 +189,7 @@ cmd_wake() {
         rm -f "$WAKE_OFF"
         python3 "$bindir/jarvis_config.py" set wake_word_enabled true >/dev/null
         cmd_on
-        echo "parola di attivazione attiva — ascolto «ehi er0s»"
+        echo "parola di attivazione attiva — ascolto «hey er0s»"
     fi
 }
 

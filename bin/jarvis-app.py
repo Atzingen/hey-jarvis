@@ -29,17 +29,17 @@ STATUS_POLL_SECONDS = 2.0
 
 STRINGS = {
     "pt-BR": {
-        "status_on": "Ativo — escutando “ehi er0s”",
+        "status_on": "Ativo — escutando “hey er0s”",
         "status_paused": "Pausado",
         "status_off": "Desligado — microfone livre",
         "status_dictating": "Gravando ditado…",
-        "status_manual": "Ativo — só atalhos (“ehi er0s” desligado, mic fechado)",
+        "status_manual": "Ativo — só atalhos (“hey er0s” desligado, mic fechado)",
         "not_installed": "Serviço não instalado — rode install.sh",
         "chips": [("IDIOMA", "language"), ("STT", "stt_provider"),
                   ("AGENTE", "quick_provider"), ("ROTEAMENTO", "routing_mode"), ("ACESSO", "system_access")],
         "voice_title": "CONVERSA POR VOZ",
-        "voice_meta": "“ehi er0s”",
-        "intro": "Diga “ehi er0s” e fale depois da saudação — ele escuta até você parar "
+        "voice_meta": "“hey er0s”",
+        "intro": "Diga “hey er0s” e fale depois da saudação — ele escuta até você parar "
                  "e abre a janela da conversa. Não há palavras-chave: o modelo decide.",
         "voice_rows": [
             ("“abre o projeto X”", "layout dev: terminal 2×2 + VS Code + Chrome"),
@@ -60,33 +60,33 @@ STRINGS = {
         ],
         "keys_title": "ATALHOS",
         "keys_rows": [
-            ("Ctrl+Shift+H", "falar agora, sem “ehi er0s”"),
+            ("Ctrl+Shift+H", "falar agora, sem “hey er0s”"),
             ("Ctrl+Shift+J", "chama o Er0s (liga se necessário)"),
-            ("Ctrl+Alt+Shift+J", "liga/desliga a escuta de ehi er0s"),
+            ("Ctrl+Alt+Shift+J", "liga/desliga a escuta de hey er0s"),
             ("Esc na revisão", "pula a revisão e usa o texto bruto"),
             ("Ctrl+Shift+K", "ditado (toggle)"),
             ("Ctrl+Shift+L", "ditado (push-to-talk)"),
             ("hey-er0s config", "configuração no terminal"),
         ],
         "btn_on": "Ligar", "btn_off": "Desligar", "btn_pause": "Pausar 30 min",
-        "btn_wake_on": "Ligar “ehi er0s”", "btn_wake_off": "Desligar “ehi er0s”",
+        "btn_wake_on": "Ligar “hey er0s”", "btn_wake_off": "Desligar “hey er0s”",
         "btn_dictate": "Ditar agora", "btn_dictate_stop": "Parar e colar",
         "btn_logs": "Logs", "btn_config": "Config", "btn_quit": "Sair",
         "hint": "←/→ ou Tab navega · Enter executa · atalhos: l liga/desliga  w wake  p pausa  d dita  g logs  c config · q sai",
         "logs_hint": "Ctrl+C torna alla schermata di Er0s",
     },
     "en": {
-        "status_on": "Active — listening for “ehi er0s”",
+        "status_on": "Active — listening for “hey er0s”",
         "status_paused": "Paused",
         "status_off": "Off — microphone free",
         "status_dictating": "Recording dictation…",
-        "status_manual": "Active — hotkeys only (“ehi er0s” off, mic closed)",
+        "status_manual": "Active — hotkeys only (“hey er0s” off, mic closed)",
         "not_installed": "Voice service not installed — run install.sh",
         "chips": [("LANGUAGE", "language"), ("STT", "stt_provider"),
                   ("AGENT", "quick_provider"), ("ROUTING", "routing_mode"), ("ACCESS", "system_access")],
         "voice_title": "VOICE CONVERSATION",
-        "voice_meta": "“ehi er0s”",
-        "intro": "Say “ehi er0s” and talk after the greeting — it listens until you stop "
+        "voice_meta": "“hey er0s”",
+        "intro": "Say “hey er0s” and talk after the greeting — it listens until you stop "
                  "and opens the conversation window. No keywords: the model decides.",
         "voice_rows": [
             ("“open project X”", "dev layout: terminal 2×2 + VS Code + Chrome"),
@@ -107,9 +107,9 @@ STRINGS = {
         ],
         "keys_title": "KEYBINDINGS",
         "keys_rows": [
-            ("Ctrl+Shift+H", "talk now, no “ehi er0s” needed"),
+            ("Ctrl+Shift+H", "talk now, no “hey er0s” needed"),
             ("Ctrl+Shift+J", "calls Er0s (starts it if needed)"),
-            ("Ctrl+Alt+Shift+J", "toggles ehi er0s listening"),
+            ("Ctrl+Alt+Shift+J", "toggles hey er0s listening"),
             ("Esc while polishing", "skips polishing and uses raw text"),
             ("Ctrl+Shift+K", "dictation (toggle)"),
             ("Ctrl+Shift+L", "dictation (push-to-talk)"),

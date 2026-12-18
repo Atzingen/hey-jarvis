@@ -278,7 +278,7 @@ else
 fi
 sleep 2
 if systemctl --user is-active --quiet voice-launcher.service; then
-  say "Er0s is running. Say \"ehi er0s\"."
+  say "Er0s is running. Say \"hey er0s\"."
 else
   warn "service failed to start — check: journalctl --user -u voice-launcher -n 50"
 fi

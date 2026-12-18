@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-voice-launcher: 'ehi er0s' + fala -> o modelo decide -> ação/resposta.
+voice-launcher: 'hey er0s' + fala -> o modelo decide -> ação/resposta.
 
 Não há palavras-chave: tudo que você diz vai pro modelo, que entende a
 intenção e responde falando e/ou acionando marcadores que o launcher executa
@@ -168,7 +168,7 @@ QUICK_PROVIDER = CFG["quick_provider"]
 # Single worker: no máximo uma pergunta em voo por vez.
 claude_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="claude")
 
-# Interrupção por hotword: durante TTS/espera do modelo, se "ehi er0s"
+# Interrupção por hotword: durante TTS/espera do modelo, se "hey er0s"
 # dispara de novo, cancelamos o que está rolando. Threshold elevado em relação
 # ao wake normal pra reduzir falso-positivo do próprio TTS vazando pro mic.
 INTERRUPT_THRESHOLD_BOOST = CFG["interrupt_threshold_boost"]
@@ -1885,7 +1885,7 @@ def run_dictation(stream, stt, args, duck: bool = False, vad_model=None) -> None
 
 
 
-# --- Italian wake phrase «ehi er0s» on local Whisper ---
+# --- Italian wake phrase «hey er0s» on local Whisper ---
 _WAKE_NAMES = {"eros", "er0s", "ero", "heros", "liros", "ieros", "eyeros", "eyros", "zeros"}
 _WAKE_GREET = {"ehi", "hey", "hei", "ehy", "ey", "ei", "ciao", "ok"}
 
@@ -1897,14 +1897,16 @@ def _norm_wake(word: str) -> str:
     return "".join(ch for ch in word if ch.isalnum())
 
 
-def _is_wake_name(norm: str) -> bool:
+def _is_wake_name(norm: str, after_greeting: bool = False) -> bool:
     if norm in _WAKE_NAMES:
         return True
-    return 3 <= len(norm) <= 6 and (norm.endswith("ros") or norm.endswith("ero") or norm.startswith("eros"))
+    if not after_greeting:
+        return 4 <= len(norm) <= 6 and norm.startswith("eros")
+    return 4 <= len(norm) <= 6 and norm.endswith("ros")
 
 
 def match_wake_phrase(text: str):
-    """Return the request after «ehi er0s» ('' when alone), or None when not a wake phrase."""
+    """Return the request after «hey er0s» ('' when alone), or None when not a wake phrase."""
     words = []
     for token in text.split():
         norm = _norm_wake(token)
@@ -1917,7 +1919,7 @@ def match_wake_phrase(text: str):
     if _is_wake_name(words[0][0]):
         idx = text.lower().find(words[0][1].lower())
         return text[idx + len(words[0][1]):].lstrip(" ,.:;-").strip()
-    if len(words) > 1 and words[0][0] in _WAKE_GREET and _is_wake_name(words[1][0]):
+    if len(words) > 1 and words[0][0] in _WAKE_GREET and _is_wake_name(words[1][0], after_greeting=True):
         idx = text.lower().find(words[1][1].lower())
         return text[idx + len(words[1][1]):].lstrip(" ,.:;-").strip()
     return None
@@ -1926,7 +1928,7 @@ def match_wake_phrase(text: str):
 class PhraseWake:
     """VAD by RMS on 80 ms chunks; collects one phrase and hands it to Whisper."""
 
-    def __init__(self, rms_threshold: float = 0.014, silence_chunks: int = 12, max_chunks: int = 90):
+    def __init__(self, rms_threshold: float = 0.03, silence_chunks: int = 12, max_chunks: int = 90):
         self.threshold = rms_threshold
         self.silence_chunks = silence_chunks
         self.max_chunks = max_chunks
@@ -1996,7 +1998,7 @@ def main() -> None:
     print(f">> config: {jarvis_config.CONFIG_FILE} "
           f"({'existe' if jarvis_config.CONFIG_FILE.exists() else 'ausente — defaults'})")
     print(f">> idioma: {LANG} | voz: {VOICE_NAME}")
-    print('>> carregando wake word (ehi er0s / ehi_er0s)...')
+    print('>> carregando wake word (hey er0s)…')
     wake = WakeModel(wakeword_models=[WAKE_WORD], inference_framework="onnx")
     phrase_wake = PhraseWake()
 
@@ -2033,7 +2035,7 @@ def main() -> None:
         WAKE_OFF_FILE.unlink(missing_ok=True)
     else:
         WAKE_OFF_FILE.touch()
-    spoken = 'ehi er0s'
+    spoken = 'hey er0s'
     print(f">> pronto — diga '{spoken}' (o atalho Ctrl+Shift+J) e fale depois da saudação\n")
 
     def microphone_source():
@@ -2120,7 +2122,7 @@ def main() -> None:
                                 heard_text = stt.transcribe(phrase)
                                 rest = match_wake_phrase(heard_text)
                                 if rest is not None:
-                                    print(f"[wake] ehi er0s detectado (frase: {_txt(heard_text)})")
+                                    print(f"[wake] hey er0s detectado (frase: {_txt(heard_text)})")
                                     heard_rest = rest
                             except Exception as e:
                                 print(f"[wake] frase erro: {e}")
@@ -2154,7 +2156,7 @@ def main() -> None:
                     if ptt:
                         print("[wake] push-to-talk (atalho)")
                     elif heard_rest is not None:
-                        print("[wake] ehi er0s (frase italiana)")
+                        print("[wake] hey er0s (frase italiana)")
                     else:
                         print(f"[wake] wake word detectada (score={score:.2f})")
                     run_conversation(stream, wake, stt, vad_model, args, initial_text=heard_rest or "")

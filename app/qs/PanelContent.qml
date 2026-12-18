@@ -72,15 +72,15 @@ Item {
 
   // --- strings -----------------------------------------------------------
   readonly property var str: it ? ({
-    statusOn: "Attivo — ascolto «ehi er0s»", statusPaused: "In pausa", statusOff: "Spento — microfono libero",
-    statusManual: "Attivo — solo scorciatoie («ehi er0s» spento, mic chiuso)",
-    swService: "servizio", swWake: "«ehi er0s»",
-    keyWake: "accende/spegne solo l'ascolto di «ehi er0s»",
+    statusOn: "Attivo — ascolto «hey er0s»", statusPaused: "In pausa", statusOff: "Spento — microfono libero",
+    statusManual: "Attivo — solo scorciatoie («hey er0s» spento, mic chiuso)",
+    swService: "servizio", swWake: "«hey er0s»",
+    keyWake: "accende/spegne solo l'ascolto di «hey er0s»",
     statusDictating: "Sto dettando…",
     notInstalled: "Non installato — premi Installa per configurare il servizio voce",
     chipLang: "LINGUA", chipStt: "STT", chipQuick: "AGENTE", chipDeep: "ROUTING", chipAccess: "ACCESSO",
     voiceTitle: "CONVERSAZIONE VOCALE",
-    intro: "Di' «ehi er0s» e parla dopo il saluto: ascolta finché non smetti e apre la finestra della conversazione. Senza parole chiave: decide il modello.",
+    intro: "Di' «hey er0s» e parla dopo il saluto: ascolta finché non smetti e apre la finestra della conversazione. Senza parole chiave: decide il modello.",
     rows: [
       ["«apri il progetto X»", "layout di sviluppo: terminali 2×2 + VS Code + Chrome"],
       ["«apri btop / Chrome»", "apre un'app installata"],
@@ -99,10 +99,10 @@ Item {
     dictEsc: "durante la revisione usa il testo grezzo",
     dictStart: "Detta ora", dictStop: "Ferma e incolla",
     keysTitle: "SCORCIATOIE",
-    keyH: "parla ora, senza «ehi er0s»",
+    keyH: "parla ora, senza «hey er0s»",
     keyDictToggle: "dettatura (interruttore)", keyDictPtt: "dettatura (tieni premuto)",
     keyJ: "chiama Er0s (lo accende se serve)",
-    keyWakeToggle: "accende/spegne l'ascolto di «ehi er0s»",
+    keyWakeToggle: "accende/spegne l'ascolto di «hey er0s»",
     keyClick: "clic", keyClickAction: "apre questo pannello",
     keyRight: "destro", keyRightAction: "pausa 30 min",
     keyConfig: "configurazione nel terminale",
@@ -111,15 +111,15 @@ Item {
     btnInstall: "Installa",
     footHint: "icona barra: clic apre il pannello · destro pausa 30 min · medio detta"
   }) : pt ? ({
-    statusOn: "Ativo — escutando “ehi er0s”", statusPaused: "Pausado", statusOff: "Desligado — microfone livre",
-    statusManual: "Ativo — só atalhos (“ehi er0s” desligado, mic fechado)",
-    swService: "serviço", swWake: "“ehi er0s”",
-    keyWake: "liga/desliga só a escuta “ehi er0s”",
+    statusOn: "Ativo — escutando “hey er0s”", statusPaused: "Pausado", statusOff: "Desligado — microfone livre",
+    statusManual: "Ativo — só atalhos (“hey er0s” desligado, mic fechado)",
+    swService: "serviço", swWake: "“hey er0s”",
+    keyWake: "liga/desliga só a escuta “hey er0s”",
     statusDictating: "Gravando ditado…",
     notInstalled: "Não instalado — clique em Instalar para configurar o serviço de voz",
     chipLang: "IDIOMA", chipStt: "STT", chipQuick: "AGENTE", chipDeep: "ROTEAMENTO", chipAccess: "ACESSO",
     voiceTitle: "CONVERSA POR VOZ",
-    intro: "Diga “ehi er0s” e fale depois da saudação — ele escuta até você parar e abre a janela da conversa. Não há palavras-chave: o modelo decide.",
+    intro: "Diga “hey er0s” e fale depois da saudação — ele escuta até você parar e abre a janela da conversa. Não há palavras-chave: o modelo decide.",
     rows: [
       ["“abre o projeto X”", "layout dev: terminais 2×2 + VS Code + Chrome"],
       ["“abre o btop / o Chrome”", "abre um app instalado"],
@@ -138,10 +138,10 @@ Item {
     dictEsc: "durante a revisão, usa o texto bruto",
     dictStart: "Ditar agora", dictStop: "Parar e colar",
     keysTitle: "ATALHOS",
-    keyH: "falar agora, sem “ehi er0s”",
+    keyH: "falar agora, sem “hey er0s”",
     keyDictToggle: "ditado (toggle)", keyDictPtt: "ditado (push-to-talk)",
     keyJ: "chama o Er0s (liga se necessário)",
-    keyWakeToggle: "liga/desliga a escuta de “ehi er0s”",
+    keyWakeToggle: "liga/desliga a escuta de “hey er0s”",
     keyClick: "clique", keyClickAction: "abre este painel",
     keyRight: "direito", keyRightAction: "pausa 30 min",
     keyConfig: "configuração no terminal",
@@ -150,15 +150,15 @@ Item {
     btnInstall: "Instalar",
     footHint: "ícone da bar: clique abre o painel · direito pausa 30 min · meio dita"
   }) : ({
-    statusOn: "Active — listening for “ehi er0s”", statusPaused: "Paused", statusOff: "Off — microphone free",
-    statusManual: "Active — hotkeys only (“ehi er0s” off, mic closed)",
-    swService: "service", swWake: "“ehi er0s”",
+    statusOn: "Active — listening for “hey er0s”", statusPaused: "Paused", statusOff: "Off — microphone free",
+    statusManual: "Active — hotkeys only (“hey er0s” off, mic closed)",
+    swService: "service", swWake: "“hey er0s”",
     keyWake: "toggles just the wake-word listening",
     statusDictating: "Recording dictation…",
     notInstalled: "Not installed — click Install to set up the voice service",
     chipLang: "LANGUAGE", chipStt: "STT", chipQuick: "AGENT", chipDeep: "ROUTING", chipAccess: "ACCESS",
     voiceTitle: "VOICE CONVERSATION",
-    intro: "Say “ehi er0s” and talk after the greeting — it listens until you stop and opens the conversation window. No keywords: the model decides.",
+    intro: "Say “hey er0s” and talk after the greeting — it listens until you stop and opens the conversation window. No keywords: the model decides.",
     rows: [
       ["“open project X”", "dev layout: 2×2 terminals + VS Code + Chrome"],
       ["“open btop / Chrome”", "launches an installed app"],
@@ -177,10 +177,10 @@ Item {
     dictEsc: "during polishing, uses the raw text",
     dictStart: "Dictate now", dictStop: "Stop and paste",
     keysTitle: "KEYBINDINGS",
-    keyH: "talk now, no “ehi er0s” needed",
+    keyH: "talk now, no “hey er0s” needed",
     keyDictToggle: "dictation (toggle)", keyDictPtt: "dictation (push-to-talk)",
     keyJ: "calls Er0s (starts it if needed)",
-    keyWakeToggle: "toggles “ehi er0s” listening",
+    keyWakeToggle: "toggles “hey er0s” listening",
     keyClick: "click", keyClickAction: "opens this panel",
     keyRight: "right", keyRightAction: "pause 30 min",
     keyConfig: "settings in the terminal",
@@ -593,7 +593,7 @@ Item {
       width: parent.width
       title: panel.str.voiceTitle
       tint: panel.voiceColor
-      meta: "“ehi er0s”"
+      meta: "“hey er0s”"
       metaColor: panel.voiceColor
 
       Text {
