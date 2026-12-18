@@ -263,7 +263,7 @@ cmd_app() {
             exec python3 "$bindir/jarvis-panel.py" "$appdir"
         fi
     fi
-    launch_tui "Jarvis" python3 "$bindir/jarvis-app.py"
+    launch_tui "Eros" python3 "$bindir/jarvis-app.py"
 }
 
 cmd_config() {
