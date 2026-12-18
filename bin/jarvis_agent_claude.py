@@ -96,7 +96,7 @@ def start(request: RouteRequest, profile: ExecutionProfile) -> SessionRef:
     runtime = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'))
     socket = runtime / ('jarvis-claude-' + session.id + '.sock')
     # Claude Code only trusts the home directory one interactive session at a time, so a
-    # background session started from ~ is refused; Jarvis's own folder is trusted once.
+    # background session started from ~ is refused; Eros's own folder is trusted once.
     work = (request.cwd if profile.system_access == 'full' and request.cwd.resolve() != Path.home().resolve()
             else jarvis_consent.WORKDIR)
     work.mkdir(parents=True, exist_ok=True)

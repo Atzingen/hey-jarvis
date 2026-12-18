@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "atzingen.jarvis",
-  "name": "Jarvis",
+  "id": "autcir.hey-er0s",
+  "name": "hey-er0s",
   "version": "2.5.0",
   "author": "Gustavo von Atzingen",
-  "description": "Voice assistant for Omarchy: wake word, natural conversation with barge-in, answers from your own Codex or Claude subscription, machine access gated by per-command consent by default, a live conversation window and dictation into any app. Every option is customizable from a settings screen: speech recognition (Whisper, Nemotron or OpenAI) and vocabulary, agent and model, computer access, voice, dictation. Bar widget with status, dictation controls and settings.",
-  "homepage": "https://github.com/Atzingen/hey-jarvis",
+  "description": "hey-er0s (Eros): assistente vocale italiano maschile, locale, con OpenCode e accesso al computer. Parola di attivazione e barra Omarchy.",
+  "homepage": "https://github.com/autcir/hey-er0s",
   "kinds": [
     "bar-widget"
   ],
@@ -13,8 +13,8 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "Jarvis",
-    "description": "Voice assistant status (on / paused / off / recording) with a tooltip on hover and a click-to-open panel in cards: voice guide, dictation (speech-to-text) start/stop, keybindings, on/off, pause, logs, settings.",
+    "displayName": "Eros",
+    "description": "Eros: voce italiana maschile, parola di attivazione e pannello.",
     "category": "System",
     "defaultSection": "center",
     "allowMultiple": false

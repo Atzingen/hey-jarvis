@@ -65,6 +65,21 @@ def parse_line(provider: str, line: str):
             return ("result", "")
         return None
 
+    if provider == "opencode":
+        t = ev.get("type", "")
+        part = ev.get("part") or {}
+        if t == "text" and part.get("text"):
+            return ("text", part["text"])
+        if t == "tool" and part:
+            name = part.get("tool") or part.get("name") or "tool"
+            return ("tool", _short(str(name)))
+        if t == "error":
+            msg = (ev.get("error") or {}).get("message") or ""
+            return ("result", "Errore: " + msg) if msg else None
+        if t == "step_finish":
+            return ("result", "")
+        return None
+
     # claude
     t = ev.get("type", "")
     if t == "assistant":

@@ -8,7 +8,7 @@ import qs.Commons as Commons
 //   - PySide6 (conversation-main.qml, janela comum em qualquer Linux).
 // Recebe o estado por propriedades (o JSON de jarvis-state.json e o envelope de
 // jarvis-tts.json) e só pede uma coisa de volta: encerrar (quitRequested).
-// À esquerda o mascote do Jarvis (assets/robot.png) dentro do anel que pulsa com
+// À esquerda o mascote do Eros (assets/robot.png) dentro do anel que pulsa com
 // a voz; à direita a conversa em balões (ou, no ditado, a transcrição ao vivo e
 // o waveform).
 Item {
@@ -281,7 +281,7 @@ Item {
       width: parent.width - panel.pad * 2; height: Style.space(28)
       Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: "Jarvis"
+        text: "Eros"
         color: panel.foreground
         font.family: panel.fontFamily; font.pixelSize: Style.font.title; font.bold: true
       }
@@ -372,7 +372,7 @@ Item {
             Bubble { width: parent.width; mine: true; who: panel.youLabel; body: String(modelData.q || "") }
             Bubble {
               objectName: "assistantBubble" + index
-              width: parent.width; mine: false; who: "Jarvis"
+              width: parent.width; mine: false; who: "Eros"
               meta: String(modelData.label || ""); body: String(modelData.a || "")
               routing: String(modelData.routing_summary || "")
             }

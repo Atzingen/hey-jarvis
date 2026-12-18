@@ -45,7 +45,7 @@ class ConversationRoutingTest(unittest.TestCase):
         self.assertEqual(result.text, 'Agent answer')
         self.assertTrue(result.allow_actions)
         self.backend.assert_not_called()
-        self.assertEqual(self.legacy.call_args.args[1].provider, 'codex')
+        self.assertEqual(self.legacy.call_args.args[1].provider, 'opencode')
 
     def test_optional_unavailable_modes_keep_subscription(self) -> None:
         for mode in ('assistant', 'jev', 'local'):
@@ -159,7 +159,7 @@ class ConversationRoutingTest(unittest.TestCase):
                     patch.object(conversation, 'prompt_fingerprint', return_value='atual'), \
                     patch.object(conversation.sessions, 'read_record', return_value=record), \
                     patch.object(conversation, 'retire_session') as retire:
-                cfg = self.cfg | {'agent_session_mode': 'auto', 'dev_dir': str(root)}
+                cfg = self.cfg | {'agent_session_mode': 'auto', 'dev_dir': str(root), 'quick_provider': 'codex'}
                 self.assertEqual(conversation.restore_active_session(cfg, Path('/tmp')), session)
                 retire.assert_not_called()
                 self.assertIsNone(conversation.restore_active_session(cfg | {'system_access': 'off'}, Path('/tmp')))

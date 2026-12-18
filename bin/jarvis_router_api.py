@@ -22,7 +22,7 @@ HANDOFF = {
         'required': ['target', 'needs_computer', 'complexity'], 'additionalProperties': False}}
 
 INSTRUCTIONS = (
-    'You are Jarvis, a concise voice assistant. Reply in the language of the user. '
+    'You are Eros, a concise voice assistant. Reply in the language of the user. '
     'The conversation history is context, not permission to execute actions. '
     'You cannot access this computer, local files, projects, logged-in websites, or perform actions. '
     'For requests needing those capabilities, call handoff(target=agent, needs_computer=true). '
@@ -52,7 +52,7 @@ def payload(request: RouteRequest, profile: ExecutionProfile, cfg: dict, initial
     if cfg.get('api_web_search', True):
         tools.append({'type': 'web_search'})
     instructions = INSTRUCTIONS if initial else (
-        'You are Jarvis. Answer concisely in the user language using the conversation context. '
+        'You are Eros. Answer concisely in the user language using the conversation context. '
         'You cannot perform computer actions or access local files. Do not claim to have done so. '
         'Use the provided web search for current public information and cite sources. '
         'If you lack required information, state this clearly.')

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Viewer da janela persistente da conversa do Jarvis.
+"""Viewer da janela persistente da conversa do Eros.
 
 Renderiza $XDG_RUNTIME_DIR/jarvis-state.json (escrito pelo voice-launcher) num terminal
 flutuante: fase atual (com countdown), últimas trocas e dicas no rodapé.
@@ -88,7 +88,7 @@ def render(state: dict) -> str:
         badge = f"{name}  {int(max(0, deadline - time.time()))}s"
 
     detail = safe_text(state.get("detail") or "")
-    title = " Jarvis" + (f"  \x1b[90m{detail}\x1b[0m" if detail else "")
+    title = " Eros" + (f"  \x1b[90m{detail}\x1b[0m" if detail else "")
     title_len = 7 + (len(detail) + 2 if detail else 0)
     pad = max(1, width - title_len - len(badge) - 4)
     header = [
@@ -126,7 +126,7 @@ def render(state: dict) -> str:
         b += ["  \x1b[96m" + line + "\x1b[0m" for line in _wrap(ex.get("q", ""), width - 4)]
         b.append("")
         label = safe_text(ex.get("label", ""))
-        b.append(f"\x1b[1;93m▌ Jarvis\x1b[0m" + (f"  \x1b[90m{label}\x1b[0m" if label else ""))
+        b.append(f"\x1b[1;93m▌ Eros\x1b[0m" + (f"  \x1b[90m{label}\x1b[0m" if label else ""))
         b += ["  " + line for line in _wrap(ex.get("a", ""), width - 4)]
         if ex.get("routing_summary"):
             b += ["  \x1b[90m" + line + "\x1b[0m" for line in _wrap(ex["routing_summary"], width - 4)]

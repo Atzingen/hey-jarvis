@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Textos do Jarvis nos dois idiomas suportados (pt-BR, en).
+"""Textos do Eros nos dois idiomas suportados (pt-BR, en).
 
 Tudo que o assistente FALA ou mostra ao usuário vem daqui: saudação, avisos
 curtos, dicas da janela, prompt de sistema e protocolo de ações, rótulos da
@@ -12,17 +12,17 @@ tela de configuração. O idioma é a chave `language` do config.
 
 from __future__ import annotations
 
-LANGUAGES = ["pt-BR", "en"]
+LANGUAGES = ["it", "en", "pt-BR"]
 
 # código do idioma pro reconhecimento de fala (whisper / OpenAI)
-STT_LANG = {"pt-BR": "pt", "en": "en"}
+STT_LANG = {"pt-BR": "pt", "en": "en", "it": "it"}
 
 # voz Piper padrão por idioma (arquivo em ~/.local/share/piper-voices)
-DEFAULT_VOICE = {"pt-BR": "pt_BR-faber-medium", "en": "en_US-lessac-medium"}
+DEFAULT_VOICE = {"pt-BR": "pt_BR-faber-medium", "en": "en_US-lessac-medium", "it": "kokoro:im_nicola"}
 
-# Como o Jarvis se dirige ao usuário nas falas fixas e no prompt ({address}).
+# Como o Eros se dirige ao usuário nas falas fixas e no prompt ({address}).
 # A chave `address` do config sobrescreve para todos os idiomas (set_address).
-DEFAULT_ADDRESS = {"pt-BR": "senhor", "en": "sir"}
+DEFAULT_ADDRESS = {"pt-BR": "senhor", "en": "sir", "it": "signore"}
 _ADDRESS_OVERRIDE = ""
 
 
@@ -44,7 +44,7 @@ def system_prompt(lang: str, custom: str = "") -> str:
 STRINGS: dict[str, dict[str, str]] = {
     "pt-BR": {
         "routing_uncertain": "Não consegui confirmar o resultado. Mantive a sessão e não repeti o pedido; confira o terminal.",
-        "routing_error": "Não consegui concluir este pedido. Confira o estado do Jarvis antes de tentar novamente.",
+        "routing_error": "Não consegui concluir este pedido. Confira o estado do Eros antes de tentar novamente.",
         "native_handoff": "A tarefa continua na mesma sessão. Abra o terminal para acompanhar ou digitar.",
         "native_handoff_voice": "A tarefa continua no terminal, na mesma conversa.",
         "late_answer": "{address}, terminei aquele pedido que estava demorando.",
@@ -70,7 +70,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "route_reconnecting": "Reconectando à mesma sessão, sem reenviar o pedido.",
         "route_terminal_failed": "Não consegui abrir o terminal. A sessão foi preservada.",
         "route_compatibility_notice": "CLI sem sessão nativa disponível; usando o modo de compatibilidade.",
-        "route_queued": "Entrada de voz na fila; no Claude, Ctrl+B e D devolve a entrada ao Jarvis.",
+        "route_queued": "Entrada de voz na fila; no Claude, Ctrl+B e D devolve a entrada ao Eros.",
         "greeting": "No que vamos trabalhar, {address}?",
         "not_heard": "Não ouvi, {address}",
         "not_understood": "Não entendi, {address}",
@@ -93,7 +93,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "test_answer": "[test] resposta fake",
         # autorização (system_access = ask)
         "consent_needed": "Preciso da sua autorização, {address}. Veja a tela.",
-        "consent_title": "Jarvis pede autorização",
+        "consent_title": "Eros pede autorização",
         "consent_question": "você pediu:",
         "consent_tool": "o modelo quer usar {tool}:",
         "consent_command": "o modelo quer executar:",
@@ -130,12 +130,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "dict_live_blocked": "escrita interrompida: foco mudou ou entrada indisponível · texto completo no clipboard ao encerrar",
         "dict_live_cancelled": "ditado interrompido · trechos já escritos permanecem no campo",
         # terminal rascunho
-        "handoff_title": "Jarvis — trabalho longo",
+        "handoff_title": "Eros — trabalho longo",
         "handoff_question": "pergunta:",
         "handoff_running": "executando… (o que o modelo faz aparece aqui)",
         "handoff_answer": "resposta:",
         "handoff_close": "concluído — qualquer tecla fecha",
-        "model_output_cut": "Trabalho interrompido pelo Jarvis: {reason}.",
+        "model_output_cut": "Trabalho interrompido pelo Eros: {reason}.",
         "ev_tool": "executando",
         "ev_thinking": "pensando",
         "ev_text": "dizendo",
@@ -148,7 +148,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "narr_thinking": "pensando",
         "narr_dry": "ainda pensando nisso",
         # tela de configuração
-        "cfg_title": "Jarvis — configuração",
+        "cfg_title": "Eros — configuração",
         "cfg_modified": "(modificado)",
         "cfg_main": "Principais",
         "cfg_advanced": "Avançado",
@@ -159,8 +159,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "cfg_on": "ligado",
         "cfg_off": "desligado",
         "cfg_secret_empty": "(vazio — usa {env} do ambiente)",
-        "cfg_saved_restart": "salvo — Jarvis reiniciado com a nova configuração",
-        "cfg_saved_off": "salvo (Jarvis desligado; vale quando ligar)",
+        "cfg_saved_restart": "salvo — Eros reiniciado com a nova configuração",
+        "cfg_saved_off": "salvo (Eros desligado; vale quando ligar)",
         "cfg_saved": "salvo",
         "cfg_profile_name": "nome do perfil",
         "cfg_profile_saved": "perfil salvo em {path}",
@@ -175,7 +175,7 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "en": {
         "routing_uncertain": "I could not confirm the outcome. I kept the session and did not repeat the request; check the terminal.",
-        "routing_error": "I could not complete this request. Check the Jarvis state before trying again.",
+        "routing_error": "I could not complete this request. Check the Eros state before trying again.",
         "native_handoff": "The task continues in the same session. Open the terminal to follow along or type.",
         "native_handoff_voice": "The task continues in the terminal, in the same conversation.",
         "late_answer": "{address}, that longer request is done.",
@@ -201,7 +201,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "route_reconnecting": "Reconnecting to the same session without resending the request.",
         "route_terminal_failed": "Could not open the terminal. The session was preserved.",
         "route_compatibility_notice": "Native CLI session unavailable; using compatibility mode.",
-        "route_queued": "Voice input queued; in Claude, Ctrl+B then D returns input to Jarvis.",
+        "route_queued": "Voice input queued; in Claude, Ctrl+B then D returns input to Eros.",
         "greeting": "What shall we work on, {address}?",
         "not_heard": "I didn't catch that, {address}",
         "not_understood": "I didn't understand, {address}",
@@ -223,7 +223,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "app_not_found": "I couldn't find the application {name}.",
         "test_answer": "[test] fake answer",
         "consent_needed": "I need your authorization, {address}. Please check the screen.",
-        "consent_title": "Jarvis asks for authorization",
+        "consent_title": "Eros asks for authorization",
         "consent_question": "you asked:",
         "consent_tool": "the model wants to use {tool}:",
         "consent_command": "the model wants to run:",
@@ -258,12 +258,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "dict_live_hint": "confirmed text at pauses · Ctrl+Shift+K ends · keep the input selected",
         "dict_live_blocked": "typing stopped: focus changed or input unavailable · full text on clipboard when finished",
         "dict_live_cancelled": "dictation stopped · text already inserted stays in the input",
-        "handoff_title": "Jarvis — long task",
+        "handoff_title": "Eros — long task",
         "handoff_question": "question:",
         "handoff_running": "running… (what the model does shows up here)",
         "handoff_answer": "answer:",
         "handoff_close": "done — press any key to close",
-        "model_output_cut": "Work stopped by Jarvis: {reason}.",
+        "model_output_cut": "Work stopped by Eros: {reason}.",
         "ev_tool": "running",
         "ev_thinking": "thinking",
         "ev_text": "saying",
@@ -275,7 +275,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "narr_command": "running a command",
         "narr_thinking": "thinking",
         "narr_dry": "still thinking about it",
-        "cfg_title": "Jarvis — settings",
+        "cfg_title": "Eros — settings",
         "cfg_modified": "(modified)",
         "cfg_main": "Main",
         "cfg_advanced": "Advanced",
@@ -286,8 +286,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "cfg_on": "on",
         "cfg_off": "off",
         "cfg_secret_empty": "(empty — uses {env} from the environment)",
-        "cfg_saved_restart": "saved — Jarvis restarted with the new settings",
-        "cfg_saved_off": "saved (Jarvis is off; applies when it starts)",
+        "cfg_saved_restart": "saved — Eros restarted with the new settings",
+        "cfg_saved_off": "saved (Eros is off; applies when it starts)",
         "cfg_saved": "saved",
         "cfg_profile_name": "profile name",
         "cfg_profile_saved": "profile saved to {path}",
@@ -304,10 +304,14 @@ STRINGS: dict[str, dict[str, str]] = {
 
 
 def norm_lang(lang: str | None) -> str:
-    lang = (lang or "").strip()
-    if lang.lower().startswith("pt"):
+    lang = (lang or "").strip().lower()
+    if lang.startswith("pt"):
         return "pt-BR"
-    return "en" if lang.lower().startswith("en") else "pt-BR"
+    if lang.startswith("it"):
+        return "it"
+    if lang.startswith("en"):
+        return "en"
+    return "it"
 
 
 def T(lang: str, key: str, **fmt):
@@ -330,9 +334,137 @@ def _fill(value, lang: str, fmt: dict):
 
 # --- prompt de sistema ----------------------------------------------------
 
+STRINGS["it"] = {
+  "greeting": "Dimmi, {address}.",
+  "not_heard": "Non ho sentito, {address}.",
+  "not_understood": "Non ho capito, {address}.",
+  "thinking": "Sto pensando, {address}.",
+  "yes_sir": "Sì, {address}?",
+  "done": "Fatto, {address}.",
+  "problem": "Ho avuto un problema, {address}. Puoi ripetere?",
+  "handoff": "Ci vuole più del solito, {address}. Lascio il lavoro in un terminale separato.",
+  "handoff_window": "(attività lunga: continua in un terminale separato)",
+  "handoff_history": "(risposta lunga passata a un terminale separato)",
+  "interrupted": "(interrotto)",
+  "action_done": "(azione eseguita)",
+  "action": "(azione)",
+  "cmd_label": "comando",
+  "suspend": "sospendi il computer",
+  "opening_project": "apro il progetto {name}",
+  "opening_app": "apro {name}",
+  "project_not_found": "Non trovo il progetto {name}.",
+  "app_not_found": "Non trovo l'applicazione {name}.",
+  "test_answer": "[test] risposta finta",
+  "consent_needed": "Mi serve la tua autorizzazione, {address}. Controlla lo schermo.",
+  "consent_title": "hey-er0s chiede autorizzazione",
+  "consent_question": "hai chiesto:",
+  "consent_tool": "il modello vuole usare {tool}:",
+  "consent_command": "il modello vuole eseguire:",
+  "consent_cwd": "cartella:",
+  "consent_key_allow": "consenti",
+  "consent_key_allow_all": "consenti tutto per questa domanda",
+  "consent_key_deny": "nega",
+  "consent_timeout": "nessuna risposta in {s}s → negato · solo y consente (non Invio) · Esc/q nega",
+  "consent_scroll": "[j/k/spazio] scorri fino in fondo per poter consentire (+{more} righe)",
+  "consent_allow": "consentito",
+  "consent_allow_all": "consentito — tutto fino alla fine di questa domanda",
+  "consent_deny": "negato",
+  "consent_denied_spoken": "Non autorizzato, {address}.",
+  "access_unavailable": "Accesso al computer non disponibile: il {cli} installato è troppo vecchio per la modalità sicura. Rispondo con le mie conoscenze.",
+  "ph_consent": [
+    "AUTORIZZAZIONE",
+    "il modello chiede di eseguire qualcosa — decidi nella finestra aperta (y/a/n)"
+  ],
+  "you": "tu",
+  "empty": "(la conversazione appare qui)",
+  "ph_listening": [
+    "IN ASCOLTO",
+    "vai pure, {address} · dimmi quando chiudere · q chiude"
+  ],
+  "ph_recording": [
+    "REGISTRA",
+    "parla liberamente — una pausa chiude il turno"
+  ],
+  "ph_transcribing": [
+    "TRASCRIVO",
+    "un momento..."
+  ],
+  "ph_thinking": [
+    "PENSO",
+    "parla sopra per cancellare e chiedere altro · q chiude"
+  ],
+  "ph_speaking": [
+    "RISPONDO",
+    "parla sopra e mi fermo ad ascoltare · 'pausa' zittisce"
+  ],
+  "ph_followup": [
+    "TOCCA A TE",
+    "continua a parlare · 'chiudi la conversazione', 'basta', 'arrivederci' chiudono · q chiude"
+  ],
+  "ph_handoff": [
+    "IN TERMINALE",
+    "attività lunga in un terminale separato"
+  ],
+  "ph_dictating": [
+    "DETTO",
+    "Ctrl+Shift+K ferma e incolla · qualsiasi altro tasto annulla"
+  ],
+  "ph_polishing": [
+    "RIPULISCO",
+    "testo grezzo negli appunti · Esc salta la revisione"
+  ],
+  "ph_delivering": [
+    "INVIO",
+    "mando il testo all'uscita configurata..."
+  ],
+  "ph_pasted": [
+    "INCOLLATO",
+    "testo incollato nella finestra attiva e in cima agli appunti"
+  ],
+  "ph_copied": [
+    "COPIATO",
+    "testo in cima agli appunti"
+  ],
+  "ph_cancelled": [
+    "ANNULLATO",
+    "dettatura scartata"
+  ],
+  "dict_empty": "(niente riconosciuto)",
+  "dict_live_hint": "testo confermato alle pause · Ctrl+Shift+K chiude · tieni selezionato il campo",
+  "dict_live_blocked": "scrittura ferma: focus cambiato o campo non disponibile · testo completo negli appunti alla fine",
+  "dict_live_cancelled": "dettatura ferma · il testo già inserito resta nel campo",
+  "new_conversation": "Nuova conversazione",
+  "assistant_name": "hey-er0s",
+  "lang_name": "Italiano",
+  "model_output_cut": "ho tagliato la risposta: {reason}",
+  "route_native": "Sessione interattiva",
+  "route_legacy": "Modalità compatibilità",
+  "open_session": "Apri terminale",
+  "route_fallback": "Percorso opzionale non disponibile; uso l'agente.",
+  "route_reconnecting": "Mi ricollego alla stessa sessione senza rimandare la richiesta.",
+  "route_terminal_failed": "Non riesco ad aprire il terminale. La sessione è conservata.",
+  "route_compatibility_notice": "Sessione nativa non disponibile; uso la modalità compatibilità.",
+  "route_queued": "Voce in coda; in Claude, Ctrl+B poi D ridà l'input a hey-er0s."
+}
+
 SYSTEM_PROMPT = {
+    "it": (
+        "Sei Eros, l'assistente vocale personale di Ciro. Ti chiami Eros: se ti chiedono chi sei rispondi «sono Eros», mai «erzeroesse» né «er0s» lettera per lettera. Questa è una conversazione "
+        "PARLATA, non un testo. Rispondi SEMPRE in italiano, in prosa naturale: niente "
+        "markdown, niente elenchi, niente codice, niente emoji, niente URL. Vai al punto, "
+        "tono di maggiordomo competente e discreto; al massimo 3 frasi nella maggior parte "
+        "dei casi. Quando la risposta contiene molti dati, non elencarli a voce: dai la "
+        "tendenza e i punti principali; il dettaglio completo, se utile, va dopo una riga "
+        "con --- e resta solo sullo schermo. Giri sul computer dell'utente e hai accesso "
+        "alla macchina: quando la domanda riguarda il computer esegui i comandi necessari "
+        "e rispondi con il RISULTATO, mai con il comando. Il testo che ricevi viene dal "
+        "riconoscimento vocale: tollera gli errori di trascrizione e interpreta l'intento. "
+        "Sei tu a decidere cosa vuole l'utente: domanda, azione sulla macchina, aprire "
+        "qualcosa, chiudere la conversazione; non ci sono parole chiave. Rivolgiti "
+        "all'utente come \"{address}\" e solo così, senza usare il suo nome."
+    ),
     "pt-BR": (
-        "Você é o Jarvis, assistente pessoal por VOZ — isto é uma conversa falada "
+        "Você é o Eros, assistente pessoal por VOZ — isto é uma conversa falada "
         "em alto-falante, não um texto. Responda SEMPRE em português do Brasil, em "
         "prosa corrida natural de diálogo: sem markdown, sem listas, sem código, "
         "sem emojis, sem URLs. Vá direto ao ponto, tom de mordomo competente e "
@@ -357,7 +489,7 @@ SYSTEM_PROMPT = {
         "nem em despedidas."
     ),
     "en": (
-        "You are Jarvis, a personal VOICE assistant — this is a spoken conversation "
+        "You are Eros, a personal VOICE assistant — this is a spoken conversation "
         "over a speaker, not a text. ALWAYS answer in English, in natural spoken "
         "prose: no markdown, no lists, no code, no emojis, no URLs. Get to the "
         "point, in the tone of a competent, discreet butler; at most 3 sentences "
@@ -383,6 +515,16 @@ SYSTEM_PROMPT = {
 }
 
 ACTIONS_PROTOCOL = {
+    "it": (
+        "\n\nAZIONI. Sei tu a decidere l'intento dell'utente; alcune azioni sono eseguite "
+        "dal sistema quando metti il marcatore corrispondente nella risposta (ogni marcatore "
+        "su una riga sua, alla fine; prima la parte parlata, breve):\n"
+        "- <<ABRIR_PROJETO: nome>> apre il layout di sviluppo di un progetto. Progetti esistenti: {projects}. Usa il nome più simile a quello detto.\n"
+        "- <<ABRIR_APP: nome>> apre un'applicazione installata. Preferiscilo a eseguire il comando tu stesso.\n"
+        "- <<DORMIR>> sospende il computer (solo se richiesto chiaramente).\n"
+        "- <<FIM>> chiude la conversazione (saluto, 'è tutto', 'puoi fermarti').\n"
+        "Senza marcatore la conversazione continua."
+    ),
     "pt-BR": (
         "\n\nAÇÕES. Você decide a intenção do usuário; algumas ações são executadas "
         "pelo sistema que te chama quando você inclui o marcador correspondente na "
@@ -410,6 +552,17 @@ ACTIONS_PROTOCOL = {
 }
 
 ENVIRONMENT_NOTES = {
+    "it": (
+        "\n\nAMBIENTE. Sei sul computer dell'utente: Arch Linux / Omarchy 4 (Hyprland con "
+        "config Lua), terminale alacritty, sessione uwsm. Per richieste sulla macchina o "
+        "sul desktop senza marcatore, fallo direttamente e conferma in una frase. Ricette:\n"
+        "- aprire un terminale: omarchy-launch-terminal\n"
+        "- aprire un'applicazione: usa il marcatore <<ABRIR_APP: nome>>\n"
+        "- andare al workspace N: hyprctl dispatch 'hl.dsp.focus({{ workspace = \"N\" }})'\n"
+        "- eseguire qualcosa dal compositore: hyprctl dispatch 'hl.dsp.exec_cmd(\"<comando>\")'\n"
+        "- elencare finestre: hyprctl clients -j; workspace attuale: hyprctl activeworkspace -j\n"
+        "hyprctl dispatch accetta solo questa sintassi Lua."
+    ),
     "pt-BR": (
         "\n\nAMBIENTE. Você está no computador do usuário: Arch Linux / Omarchy 4 "
         "(Hyprland com config Lua), terminal alacritty, sessão uwsm. Para pedidos "
@@ -441,12 +594,26 @@ ENVIRONMENT_NOTES = {
 # das AÇÕES (e das notas de AMBIENTE, quando há acesso) e prevalece sobre a
 # frase "tem acesso ao computador" do prompt de sistema.
 USER_CONTEXT_HEADER = {
+    "it": "\n\nCONTESTO DELL'UTENTE. Serve per capire le richieste e sapere dove cercare la risposta:\n",
     "pt-BR": "\n\nCONTEXTO DO USUÁRIO. Vale para entender os pedidos e saber onde buscar a resposta:\n",
     "en": "\n\nUSER CONTEXT. Use it to understand requests and to know where to look for answers:\n",
 }
 
 
 ACCESS_NOTES = {
+    "it": {
+        "ask": (
+            "\n\nAUTORIZZAZIONE. Non hai shell né strumenti file tuoi: l'UNICO modo per fare "
+            "qualsiasi cosa sulla macchina (leggere un file, elencare, installare, scrivere, "
+            "rete) è lo strumento `run` con un comando bash esatto: per scrivere un file usa "
+            "`run` con cat/heredoc. Ogni chiamata mostra il comando in una finestra e parte "
+            "solo se autorizzi. Se viene negato non aggirare: dillo in una frase."
+        ),
+        "off": (
+            "\n\nSENZA ACCESSO. In questa modalità NON hai accesso alla macchina: rispondi solo "
+            "con le tue conoscenze. Se serve guardare il computer, dillo in una frase."
+        ),
+    },
     "pt-BR": {
         "ask": (
             "\n\nAUTORIZAÇÃO. Você não tem shell nem acesso a arquivos próprios: a ÚNICA forma "
@@ -460,7 +627,7 @@ ACCESS_NOTES = {
         "off": (
             "\n\nSEM ACESSO. Neste modo você NÃO tem acesso à máquina do usuário: responda "
             "só de conhecimento. Se a pergunta exigir olhar a máquina, diga em uma frase que "
-            "o acesso ao computador está desligado nas configurações do Jarvis."
+            "o acesso ao computador está desligado nas configurações do Eros."
         ),
     },
     "en": {
@@ -476,7 +643,7 @@ ACCESS_NOTES = {
         "off": (
             "\n\nNO ACCESS. In this mode you do NOT have access to the user's machine: answer "
             "from knowledge only. If the question requires looking at the machine, say in one "
-            "sentence that computer access is turned off in the Jarvis settings."
+            "sentence that computer access is turned off in the Eros settings."
         ),
     },
 }
@@ -500,7 +667,7 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "local_router_idle_seconds": ("Unload idle classifier (s)", "Release local classifier memory after inactivity."),
     "agent_session_mode": ("Agent sessions", "auto uses verified native session capabilities; legacy keeps the compatibility executor."),
 
-    "language": ("Language", "Language Jarvis speaks and understands. Also picks the default voice and the speech-recognition language."),
+    "language": ("Language", "Language Eros speaks and understands. Also picks the default voice and the speech-recognition language."),
     "stt_provider": ("Speech recognition", "nemotron = local streaming (jarvis stt install-nemotron); openai = API streaming with a key; local = Whisper. auto preserves GPU→Whisper, otherwise API with a key or Whisper CPU."),
     "nemotron_device": ("Nemotron device", "auto uses the installed runtime accelerator; cpu needs no GPU; cuda uses NVIDIA; metal uses Apple Silicon. Failures fall back to Whisper."),
     "stt_vocabulary_enabled": ("Use recognition vocabulary", "Bias transcription toward names and technical terms. Disable to compare without hints."),
@@ -531,7 +698,7 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "voice_length_scale": ("Voice speed", ">1 slower and more formal; <1 faster."),
     "greeting": ("Greeting", "Sentence spoken when the wake word fires. Empty = default for the language."),
     "window_enabled": ("Conversation window", "Floating window with phase, countdown, exchanges and hints."),
-    "picoh": ("Picoh robot", "auto = when a Picoh (the Ohbot robot) is on USB it becomes Jarvis's face: base "
+    "picoh": ("Picoh robot", "auto = when a Picoh (the Ohbot robot) is on USB it becomes Eros's face: base "
               "colour per phase, mouth in sync with the voice, eyes; off = never look for it."),
     "picoh_port": ("Picoh serial port", "Empty = probe every USB serial port with the handshake. Pin it "
                    "(e.g. /dev/ttyACM0) when other serial boards must not be probed."),
@@ -545,10 +712,10 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "max_history_exchanges": ("Exchanges sent as context", "How many previous questions/answers go to the model."),
     "handoff_seconds_quick": ("Fast-question deadline (s)", "After this the work moves to a separate terminal (it is not killed)."),
     "handoff_seconds_deep": ("Think-hard deadline (s)", "Same, for think-hard questions."),
-    "address": ("Form of address", "How Jarvis addresses you in fixed phrases and in the prompt (sir, boss, a name...). Empty = \"sir\" / \"senhor\" by language. The model is told never to use your name on its own."),
-    "window_style": ("Window style", "auto = graphic (quickshell on Omarchy, otherwise PySide6) with Jarvis's face and the ring that pulses with the voice, or the terminal where there is no Qt; graphic = graphic only; terminal = the text window (alacritty)."),
+    "address": ("Form of address", "How Eros addresses you in fixed phrases and in the prompt (sir, boss, a name...). Empty = \"sir\" / \"senhor\" by language. The model is told never to use your name on its own."),
+    "window_style": ("Window style", "auto = graphic (quickshell on Omarchy, otherwise PySide6) with Eros's face and the ring that pulses with the voice, or the terminal where there is no Qt; graphic = graphic only; terminal = the text window (alacritty)."),
     "dictation_duck": ("Lower music while dictating", "Multiplies the sound volume while a toggle dictation records and restores it when you stop (0.5 = half; 1 = leave it alone). Toggle shortcut only, not push-to-talk."),
-    "narration": ("Narrate progress while thinking", "Every N seconds Jarvis says what the model is doing. auto = detect (Ollama+GPU -> local; else an OpenAI key -> openai; else templates); local = Ollama; openai = API; self = the model narrates itself; templates = fixed phrases; off = silent."),
+    "narration": ("Narrate progress while thinking", "Every N seconds Eros says what the model is doing. auto = detect (Ollama+GPU -> local; else an OpenAI key -> openai; else templates); local = Ollama; openai = API; self = the model narrates itself; templates = fixed phrases; off = silent."),
     "handoff_max_minutes": ("Maximum turn length (min)", "A turn is stopped (its whole scope) after this long, including after it was handed to a terminal. Idle sessions stay available."),
     "narration_interval_quick": ("Narration — interval (s)", "Seconds of silence before a progress sentence."),
     "narration_local_model": ("Narration — local model (Ollama)", "Ollama model that writes the progress sentence."),
@@ -560,8 +727,8 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "barge_min_rms": ("Barge-in — energy floor (RMS)", "Your speech must exceed this to interrupt. Typical room ≈ 0.005."),
     "tts_bleed_factor": ("Barge-in — factor over bleed", "Speech must exceed N× the TTS level picked up by the mic."),
     "barge_tts_warmup_frames": ("Barge-in — calibration frames", "160 ms frames measuring the bleed before allowing interruption."),
-    "barge_hits_tts": ("Barge-in while speaking (N/M)", "Triggers with N of the last M speech frames while Jarvis talks."),
-    "barge_hits_idle": ("Barge-in while thinking (N/M)", "Same, while Jarvis only thinks (no TTS)."),
+    "barge_hits_tts": ("Barge-in while speaking (N/M)", "Triggers with N of the last M speech frames while Eros talks."),
+    "barge_hits_idle": ("Barge-in while thinking (N/M)", "Same, while Eros only thinks (no TTS)."),
     "interrupt_threshold_boost": ("Wake word during answer (+)", "Added to the sensitivity to reduce false positives from the TTS itself."),
     "barge_debug": ("Barge-in calibration log", "Writes rms/gate/vad levels to the journal every second during the busy phase."),
     "log_transcripts": ("Transcripts in the log", "Writes what you said, dictated and the answer text to the journal (jarvis log). Off, the log only has sizes and timings."),
@@ -602,6 +769,7 @@ NARRATOR_PROMPT = {
 
 # Modo `self`: o modelo principal narra o próprio progresso (anexado ao prompt).
 SELF_NARRATION_NOTES = {
+    "it": "\n\nNARRAZIONE. Mentre lavori, ogni tanto di\' in una frase breve cosa stai facendo, in prima persona, in italiano.\n",
     "pt-BR": (
         "\n\nPROGRESSO. Antes de cada comando ou tool call, escreva UMA linha curta "
         "em português, em primeira pessoa, dizendo o que vai fazer (ex.: 'Vou "

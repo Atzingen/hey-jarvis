@@ -60,14 +60,24 @@ RouterCall = Callable[[RouteRequest], RouteDecision]
 
 
 def build_profiles(cfg: dict) -> dict[str, ExecutionProfile]:
-    provider = cfg.get('quick_provider', 'codex')
+    provider = cfg.get('quick_provider', 'opencode')
     codex = provider == 'codex'
+    opencode = provider == 'opencode'
+    if opencode:
+        model = cfg.get('opencode_model', 'openvidia/nvidia/nemotron-3.5-super-vl-120b-a12b')
+        effort = ''
+        fast = False
+    elif codex:
+        model = cfg.get('codex_model', '')
+        effort = cfg.get('codex_effort', 'low')
+        fast = bool(cfg.get('codex_fast', True))
+    else:
+        model = cfg.get('claude_quick_model', 'sonnet')
+        effort = cfg.get('claude_quick_effort', 'low')
+        fast = bool(cfg.get('claude_fast', False))
     base = ExecutionProfile(
-        'agent_default', 'agent', provider,
-        cfg.get('codex_model' if codex else 'claude_quick_model', '' if codex else 'sonnet'),
-        cfg.get('codex_effort' if codex else 'claude_quick_effort', 'low'),
-        cfg.get('system_access', 'ask'),
-        bool(cfg.get('codex_fast', True)) if codex else bool(cfg.get('claude_fast', False)))
+        'agent_default', 'agent', provider, model, effort,
+        cfg.get('system_access', 'ask'), fast)
     profiles = {base.name: base}
     if cfg.get('agent_strong_model', '').strip():
         profiles['agent_strong'] = replace(base, name='agent_strong', model=cfg['agent_strong_model'],

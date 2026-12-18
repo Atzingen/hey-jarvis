@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Configuração do Jarvis: schema, defaults, load/save e perfis.
+"""Configuração do Eros: schema, defaults, load/save e perfis.
 
 Arquivo do usuário: ~/.config/jarvis/config.toml (só as chaves alteradas).
 Perfis salvos:      ~/.config/jarvis/profiles/<nome>.toml
@@ -72,8 +72,8 @@ def mask(value: str) -> str:
 
 SETTINGS: list[Setting] = [
     # --- principais -------------------------------------------------
-    Setting("language", "en", "Idioma",
-            "Idioma em que o Jarvis fala e entende. Define também a voz padrão e o idioma do reconhecimento.",
+    Setting("language", "it", "Idioma",
+            "Idioma em que o Eros fala e entende. Define também a voz padrão e o idioma do reconhecimento.",
             group="Geral", choices=jarvis_i18n.LANGUAGES),
     Setting("wake_word_enabled", True, "Escuta da palavra-chave",
             "on = fica escutando \"hey jarvis\"; off = mic fechado quando ocioso — só o "
@@ -153,9 +153,18 @@ SETTINGS: list[Setting] = [
             "Uma sessão nativa mais velha que isso é encerrada e a próxima conversa abre outra. "
             "A sessão também é trocada quando o prompt de sistema ou o arquivo de contexto mudam.",
             section="advanced", group="Roteamento", min=1, max=168, step=1),
-    Setting("quick_provider", "codex", "Agente por assinatura",
-            "codex = OpenAI Codex CLI (login ChatGPT); claude = Claude Code CLI.",
-            group="Modelos", choices=["codex", "claude"]),
+    Setting("quick_provider", "opencode", "Agente por assinatura",
+            "codex = OpenAI Codex CLI; claude = Claude Code CLI; opencode = OpenCode CLI (agente locale).",
+            group="Modelos", choices=["opencode", "claude", "codex"]),
+    Setting("opencode_model", "openvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "Modello OpenCode",
+            "provider/modello per OpenCode CLI; vuoto usa il default di OpenCode.",
+            group="Modelos", free_choices=True),
+    Setting("opencode_fallback_model", "openvidia/qwen/qwen4-35b-a3b", "Modello OpenCode di riserva",
+            "usato se il modello principale OpenCode non risponde.",
+            group="Modelos", free_choices=True),
+    Setting("opencode_session", "ses_hey_er0s", "Sessione OpenCode",
+            "id della sessione persistente usata da hey-er0s.",
+            group="Modelos"),
     Setting("system_access", "ask", "Acesso ao computador",
             "ask = o modelo não tem shell nem acesso a arquivos: cada comando que ele quiser "
             "rodar (até ler um arquivo) aparece numa janela pra você autorizar; full = sem "
@@ -202,7 +211,7 @@ SETTINGS: list[Setting] = [
             "Frase falada quando a palavra-chave dispara. Vazio = padrão do idioma.",
             group="Voz"),
     Setting("address", "", "Tratamento",
-            "Como o Jarvis se dirige a você nas falas fixas e no prompt (senhor, chefe, um nome...). "
+            "Como o Eros se dirige a você nas falas fixas e no prompt (senhor, chefe, um nome...). "
             "Vazio = \"senhor\" / \"sir\" pelo idioma. O modelo é instruído a nunca usar seu nome por conta própria.",
             group="Voz"),
 
@@ -210,12 +219,12 @@ SETTINGS: list[Setting] = [
             "Janela flutuante com fase, countdown, trocas e dicas.",
             group="Interface"),
     Setting("window_style", "auto", "Estilo da janela",
-            "auto = gráfica (quickshell no Omarchy; senão PySide6) com o avatar do Jarvis e o anel "
+            "auto = gráfica (quickshell no Omarchy; senão PySide6) com o avatar do Eros e o anel "
             "que pulsa com a voz, ou terminal onde não há Qt; graphic = só gráfica; terminal = a "
             "janela de texto (alacritty).",
             group="Interface", choices=["auto", "graphic", "terminal"]),
     Setting("picoh", "auto", "Robô Picoh",
-            "auto = se um Picoh (robô da Ohbot) estiver no USB ele vira o rosto do Jarvis: cor da "
+            "auto = se um Picoh (robô da Ohbot) estiver no USB ele vira o rosto do Eros: cor da "
             "base por fase, boca no ritmo da voz, olhos; off = não procura o robô.",
             group="Interface", choices=["auto", "off"]),
 
@@ -244,7 +253,7 @@ SETTINGS: list[Setting] = [
             group="Ditado"),
 
     Setting("narration", "auto", "Narrar o progresso enquanto pensa",
-            "A cada N segundos o Jarvis fala o que o modelo está fazendo. auto = detecta "
+            "A cada N segundos o Eros fala o que o modelo está fazendo. auto = detecta "
             "(Ollama+GPU → local; senão chave OpenAI → openai; senão templates); local = Ollama; "
             "openai = API; self = o próprio modelo narra; templates = frases fixas; off = mudo.",
             group="Narração", choices=["auto", "local", "openai", "self", "templates", "off"]),
@@ -329,11 +338,11 @@ SETTINGS: list[Setting] = [
             "Frames de 160 ms medindo o vazamento antes de permitir interromper.",
             section="advanced", group="Interrupção (barge-in)", min=1, max=12, step=1),
     Setting("barge_hits_tts", "3/4", "Barge-in durante a fala (N/M)",
-            "Dispara com N dos últimos M frames com fala, enquanto o Jarvis fala.",
+            "Dispara com N dos últimos M frames com fala, enquanto o Eros fala.",
             section="advanced", group="Interrupção (barge-in)",
             choices=["2/3", "3/4", "4/5", "4/6"]),
     Setting("barge_hits_idle", "2/3", "Barge-in pensando (N/M)",
-            "Idem, enquanto o Jarvis só pensa (sem TTS).",
+            "Idem, enquanto o Eros só pensa (sem TTS).",
             section="advanced", group="Interrupção (barge-in)",
             choices=["1/2", "2/3", "3/4"]),
     Setting("interrupt_threshold_boost", 0.2, "Wake word durante resposta (+)",
@@ -472,7 +481,7 @@ def _toml_value(value) -> str:
 
 def dump_toml(cfg: dict, only_changed: bool = True) -> str:
     """Serializa com comentários (label + help); por default só chaves != default."""
-    lines = ["# Jarvis — configuração do usuário. Chaves ausentes usam o default.",
+    lines = ["# Eros — configuração do usuário. Chaves ausentes usam o default.",
              "# Edite pela UI (`jarvis config`) ou à mão; `jarvis config show` lista tudo.", ""]
     current_group = None
     for s in SETTINGS:

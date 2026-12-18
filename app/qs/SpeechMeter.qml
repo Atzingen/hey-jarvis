@@ -1,6 +1,6 @@
 import QtQuick
 
-// Nível da voz do Jarvis (0..1) a partir do envelope que tts() publica em
+// Nível da voz do Eros (0..1) a partir do envelope que tts() publica em
 // $XDG_RUNTIME_DIR/jarvis-tts.json ({t0, step, env[0..10]}), alinhado ao
 // relógio de parede — o mesmo arquivo que move a boca do Picoh. Sem envelope
 // (ou fora dele) o nível cai a zero com um decaimento curto, pra não cortar seco.

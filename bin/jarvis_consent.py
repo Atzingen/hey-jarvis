@@ -123,7 +123,7 @@ def _launch_ui(req_id: str) -> bool:
     janela num scope próprio (não morre com o processo que perguntou).
     Retorna False quando não há terminal com que abrir a janela."""
     if shutil.which("alacritty"):
-        ui = ["alacritty", "--class", "TUI.float", "--title", "Jarvis — autorização",
+        ui = ["alacritty", "--class", "TUI.float", "--title", "Eros — autorização",
               "-o", "window.dimensions.columns=100", "-o", "window.dimensions.lines=30",
               "-e", "python3", str(UI_SCRIPT), req_id]
     elif shutil.which("xdg-terminal-exec"):

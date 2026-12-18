@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
 
-// Estado do Jarvis pro painel (compartilhado entre o widget da bar e a janela
+// Estado do Eros pro painel (compartilhado entre o widget da bar e a janela
 // standalone rodando em quickshell): estado do serviço via `jarvis status`,
 // marcador de ditado em curso, e as chaves de config mostradas como chips.
 Item {

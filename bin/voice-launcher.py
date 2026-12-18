@@ -16,7 +16,7 @@ FOLLOWUP_SECONDS pra emendar a próxima fala sem repetir a wake word;
 o contexto das trocas anteriores vai junto pro modelo.
 
 Durante a fase busy (pensando/falando a resposta), falar por cima interrompe
-o Jarvis e a fala é capturada e encadeada na conversa (barge-in, com gate de
+o Eros e a fala é capturada e encadeada na conversa (barge-in, com gate de
 energia pra ele não se auto-interromper ouvindo a própria voz na caixa).
 
 Uma janela persistente (alacritty float + jarvis-window.py) abre no wake e
@@ -78,7 +78,9 @@ LANG = jarvis_i18n.norm_lang(CFG["language"])
 jarvis_i18n.set_address(CFG.get("address", ""))   # "senhor"/"sir" ou o tratamento escolhido
 DEV_DIR = Path(CFG["dev_dir"]).expanduser()
 VOICE_NAME = CFG["voice"] if CFG["voice"] != "auto" else jarvis_i18n.DEFAULT_VOICE[LANG]
-VOICE = jarvis_config.VOICES_DIR / f"{VOICE_NAME}.onnx"
+KOKORO = VOICE_NAME.startswith("kokoro:")
+KOKORO_VOICE = VOICE_NAME.split(":", 1)[1] if KOKORO else ""
+VOICE = jarvis_config.VOICES_DIR / (f"{KOKORO_VOICE}.onnx" if KOKORO else f"{VOICE_NAME}.onnx")
 VOICE_LENGTH_SCALE = CFG["voice_length_scale"]
 LAYOUT_SCRIPT = Path(CFG["layout_script"]).expanduser()
 WAKE_WORD = CFG["wake_word"]
@@ -235,7 +237,7 @@ APP_DIRS = ("/usr/share/applications", "~/.local/share/applications")
 
 
 def launch_detached(cmd: list[str], env: dict | None = None) -> None:
-    """Lança processo fora do cgroup do serviço (sobrevive a restart do Jarvis).
+    """Lança processo fora do cgroup do serviço (sobrevive a restart do Eros).
 
     uwsm-app coloca o app num scope próprio em app-graphical.slice, como o
     launcher do Omarchy faz; fallback systemd-run --scope. O umask volta ao
@@ -513,7 +515,7 @@ def with_context(question: str, history: list[tuple[str, str]]) -> str:
     lines = []
     for q, a in history[-MAX_HISTORY_EXCHANGES:]:
         lines.append(f"Usuário: {q}")
-        lines.append(f"Jarvis: {a[:1200]}")
+        lines.append(f"Eros: {a[:1200]}")
     if LANG == "en":
         lines = [l.replace("Usuário:", "User:", 1) for l in lines]
         return ("Ongoing voice conversation. Previous exchanges:\n" + "\n".join(lines)
@@ -558,7 +560,7 @@ def window_command() -> list[str]:
     """Host da janela conforme `window_style`: gráfica (quickshell, senão PySide6)
     com avatar e anel de voz, ou o viewer de terminal (alacritty)."""
     style = CFG.get("window_style", "auto")
-    terminal = ["alacritty", "--class", "TUI.float", "--title", "Jarvis", "-e", "python3", str(VIEWER_SCRIPT)]
+    terminal = ["alacritty", "--class", "TUI.float", "--title", "Eros", "-e", "python3", str(VIEWER_SCRIPT)]
     if style == "terminal":
         return terminal
     qml = app_dir() / "qs" / "conversation.qml"
@@ -572,7 +574,7 @@ def window_command() -> list[str]:
     return terminal
 
 
-class JarvisWindow:
+class ErosWindow:
     """Janela persistente da conversa (alacritty float rodando jarvis-window.py).
 
     O launcher só escreve o estado em STATE_FILE; o viewer renderiza fase,
@@ -702,7 +704,12 @@ def cli_supports_safe_mode(provider: str) -> bool:
         return False   # /etc/codex/config.toml traria tools fora do consentimento
     if _cli_ok_cache.get(provider):
         return True
-    args = [provider, "--help"] if provider == "claude" else ["codex", "exec", "--help"]
+    if provider == "opencode":
+        args = ["opencode", "run", "--help"]
+    elif provider == "claude":
+        args = ["claude", "--help"]
+    else:
+        args = ["codex", "exec", "--help"]
     try:
         # arquivo, não pipe: o Claude Code pode sair antes de despejar o help num pipe
         with tempfile.TemporaryFile(mode="w+") as output:
@@ -711,7 +718,8 @@ def cli_supports_safe_mode(provider: str) -> bool:
             out = output.read()
     except (OSError, subprocess.TimeoutExpired):
         out = ""
-    ok = all(flag in out for flag in CLI_REQUIRED_FLAGS[provider])
+    required = CLI_REQUIRED_FLAGS.get(provider, ("--format", "--session", "--model") if provider == "opencode" else ())
+    ok = all(flag in out for flag in required)
     if ok:
         _cli_ok_cache[provider] = True   # só o positivo fica: uma leitura ruim no boot não trava a sessão
     return ok
@@ -735,6 +743,18 @@ def _build_ask_call(question: str, profile: jarvis_routing.ExecutionProfile, ans
     """
     access = profile.system_access
     popen: dict = {}
+    if profile.provider == "opencode":
+        system = CLAUDE_SYSTEM + action_protocol(access, "opencode")
+        session = CFG.get("opencode_session") or "ses_hey_er0s"
+        cmd = ["opencode", "run", "--format", "json", "--session", session,
+               "--model", profile.model or CFG.get("opencode_model", "")]
+        if CFG.get("opencode_agent"):
+            cmd += ["--agent", str(CFG["opencode_agent"])]
+        if access == "full":
+            cmd += ["--auto"]
+        cmd += ["--", system + "\n\nUser said: " + question]
+        popen["cwd"] = str(Path.home())
+        return cmd, "opencode", popen
     mcp_ctx = None
     if access == "ask":
         ASK_WORKDIR.mkdir(parents=True, exist_ok=True)
@@ -884,7 +904,7 @@ def ask_model(question: str, profile: jarvis_routing.ExecutionProfile | None = N
         cleanup()
         return (f"{cmd[0]} não encontrado no ambiente.", None)
     try:
-        # scope próprio (nomeado): um restart do Jarvis não mata um trabalho longo
+        # scope próprio (nomeado): um restart do Eros não mata um trabalho longo
         # em voo, e cancelar para o scope inteiro (CLI + filhos).
         # stdin fechado: o codex fica esperando entrada se herdar um stdin aberto.
         # stdout/stderr são pipes: o launcher grava nos arquivos até o teto (pump).
@@ -1032,7 +1052,7 @@ def open_handoff_terminal(handoff: dict) -> None:
         f'echo "  {T(LANG, "handoff_close")}"; read -n 1 -s -r'
     )
     try:
-        launch_detached(["alacritty", "--class", "TUI.float", "--title", "Jarvis — rascunho",
+        launch_detached(["alacritty", "--class", "TUI.float", "--title", "Eros — rascunho",
                          "-e", "bash", "-c", shell_cmd])
     except FileNotFoundError:
         print("   [rascunho: alacritty não encontrado]")
@@ -1073,7 +1093,7 @@ class BargeInListener:
     vazamento do TTS pro mic é calibrado nos primeiros frames de cada fala e
     depois só acompanha frames ABAIXO do gate (nunca aprende com a voz do
     usuário); a fala precisa superar TTS_BLEED_FACTOR vezes esse nível.
-    Evita o Jarvis se auto-interromper ouvindo a própria voz na caixa.
+    Evita o Eros se auto-interromper ouvindo a própria voz na caixa.
 
     Assume consumo exclusivo do stream enquanto ativa — o loop principal
     não deve ler o mesmo stream em paralelo.
@@ -1183,21 +1203,35 @@ def tts(text: str, listener: "BargeInListener | None" = None, stop_when=None) ->
     de progresso quando a resposta chega)."""
     wav_path = private_tmp("jarvis-tts-", ".wav")
     wav = str(wav_path)
+    text = re.sub(r"(?i)\bhey[- ]?er0s\b", "hey Eros", text)
+    text = re.sub(r"(?i)\ber0s\b", "Eros", text)
     try:
-        subprocess.run(
-            ["piper", "-m", str(VOICE),
-             "--length-scale", str(VOICE_LENGTH_SCALE),
-             "-f", wav],
-            input=text.encode(),
-            check=True, capture_output=True, timeout=15,
-        )
+        if KOKORO:
+            python = Path.home() / ".local/lib/kokoro-onnx-0.6.1/venv/bin/python"
+            model = Path.home() / ".local/lib/kokoro-onnx-0.6.1/models/kokoro-v1.0.onnx"
+            voices = Path.home() / ".local/lib/kokoro-onnx-0.6.1/models/voices-v1.0.bin"
+            script = ("import sys, soundfile as sf; from kokoro_onnx import Kokoro; "
+                      "k=Kokoro(sys.argv[1], sys.argv[2]); s,r=k.create(sys.stdin.read().strip(), "
+                      "voice=sys.argv[3], speed=float(sys.argv[4]), lang='it'); sf.write(sys.argv[5], s, r)")
+            subprocess.run([str(python), "-c", script, str(model), str(voices), KOKORO_VOICE,
+                            f"{1.0 / max(0.5, min(2.0, VOICE_LENGTH_SCALE)):.2f}", wav],
+                           input=text.encode(), check=True, capture_output=True, timeout=20)
+        else:
+            subprocess.run(
+                ["piper", "-m", str(VOICE),
+                 "--length-scale", str(VOICE_LENGTH_SCALE),
+                 "-f", wav],
+                input=text.encode(),
+                check=True, capture_output=True, timeout=15,
+            )
     except Exception as e:
         print(f"   [tts gen falhou: {e}]")
         wav_path.unlink(missing_ok=True)
         return False
 
     try:
-        proc = subprocess.Popen(["paplay", wav])
+        player = "pw-play" if shutil.which("pw-play") and not shutil.which("paplay") else "paplay"
+        proc = subprocess.Popen([player, wav])
     except FileNotFoundError:
         wav_path.unlink(missing_ok=True)
         return False
@@ -1375,8 +1409,8 @@ def record_until_silence(
 
 def stt_terms() -> list[str]:
     """Vocabulário passado ao reconhecimento (hotwords/keywords): nomes que a
-    transcrição costuma errar — o próprio Jarvis, apps e os projetos."""
-    base = ["Jarvis", "hey Jarvis", "btop", "Hyprland", "Ghostty", "Alacritty", "Omarchy",
+    transcrição costuma errar — o próprio Eros, apps e os projetos."""
+    base = ["Eros", "hey Eros", "btop", "Hyprland", "Ghostty", "Alacritty", "Omarchy",
             "Codex", "Claude", "Docker", "systemd", "Python", "GitHub"]
     try:
         return base + list_projects()
@@ -1395,7 +1429,7 @@ def run_conversation(stream, wake, stt, vad_model, args) -> None:
     com "fim", tecla q/Esc na janela, comando terminal (sleep/open),
     transcrição vazia ou janela de follow-up expirada sem fala.
     """
-    window = JarvisWindow()
+    window = ErosWindow()
     window.open()
     try:
         tts(GREETING)
@@ -1701,7 +1735,7 @@ def run_dictation(stream, stt, args, duck: bool = False, vad_model=None) -> None
     destination = jarvis_dictation_stream.LiveOutput(
         CFG["dictation_output"], jarvis_dictation_stream.active_window_id(), dry_run=args.test,
     ) if live else None
-    window = JarvisWindow(enabled=CFG["dictation_window"])
+    window = ErosWindow(enabled=CFG["dictation_window"])
     QUIT_FLAG.unlink(missing_ok=True)
     jarvis_dictate.POLISHING_FILE.unlink(missing_ok=True)
     jarvis_dictate.SKIP_POLISH_FILE.unlink(missing_ok=True)
@@ -1886,7 +1920,7 @@ def main() -> None:
     print(f">> projetos ({len(projs)}): {', '.join(projs)}")
     print(">> script de layout:", LAYOUT_SCRIPT, "(existe)" if LAYOUT_SCRIPT.exists() else "(AUSENTE!)")
     print(">> viewer da janela:", VIEWER_SCRIPT, "(existe)" if VIEWER_SCRIPT.exists() else "(AUSENTE!)")
-    print(">> voz:", VOICE, "(existe)" if VOICE.exists() else "(AUSENTE!)")
+    print(">> voz:", ("kokoro " + KOKORO_VOICE) if KOKORO else VOICE)
     print(f">> roteamento: {CFG['routing_mode']} | agente: {model_label()}")
     print(f">> modo: {'TEST (dry-run)' if args.test else 'REAL'}")
     signal.signal(signal.SIGUSR1, _on_sigusr1)

@@ -4,7 +4,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Conteúdo do painel do Jarvis — o MESMO QML nos dois lugares:
+// Conteúdo do painel do Eros — o MESMO QML nos dois lugares:
 //   - no popup do widget da bar (BarWidget.qml), com os módulos reais do omarchy-shell;
 //   - na janela standalone (`jarvis app`), com os shims de app/qs (quickshell ou PySide6).
 // Recebe o estado por propriedades e pede ações pelo sinal runRequested.
@@ -90,7 +90,7 @@ Item {
       ["“pode dormir”", "suspende o computador"]
     ],
     dictTitle: "DITADO",
-    dictReady: "pronto", dictRecording: "gravando", dictNeedsOn: "Jarvis desligado",
+    dictReady: "pronto", dictRecording: "gravando", dictNeedsOn: "Eros desligado",
     dictIntro: "Speech-to-text: fale e o texto é transcrito e colado na janela ativa (vai pro topo do clipboard).",
     dictK: "aperta, fala, aperta de novo",
     dictL: "segura e fala, solta pra colar",
@@ -100,7 +100,7 @@ Item {
     keysTitle: "ATALHOS",
     keyH: "falar agora, sem “hey jarvis”",
     keyDictToggle: "ditado (toggle)", keyDictPtt: "ditado (push-to-talk)",
-    keyJ: "chama o Jarvis (liga se necessário)",
+    keyJ: "chama o Eros (liga se necessário)",
     keyWakeToggle: "liga/desliga a escuta de “hey jarvis”",
     keyClick: "clique", keyClickAction: "abre este painel",
     keyRight: "direito", keyRightAction: "pausa 30 min",
@@ -129,7 +129,7 @@ Item {
       ["“go to sleep”", "suspends the computer"]
     ],
     dictTitle: "DICTATION",
-    dictReady: "ready", dictRecording: "recording", dictNeedsOn: "Jarvis off",
+    dictReady: "ready", dictRecording: "recording", dictNeedsOn: "Eros off",
     dictIntro: "Speech-to-text: talk and the text is transcribed and pasted into the active window (top of the clipboard).",
     dictK: "press · talk · press again",
     dictL: "hold to talk, release to paste",
@@ -139,7 +139,7 @@ Item {
     keysTitle: "KEYBINDINGS",
     keyH: "talk now, no “hey jarvis” needed",
     keyDictToggle: "dictation (toggle)", keyDictPtt: "dictation (push-to-talk)",
-    keyJ: "calls Jarvis (starts it if needed)",
+    keyJ: "calls Eros (starts it if needed)",
     keyWakeToggle: "toggles “hey jarvis” listening",
     keyClick: "click", keyClickAction: "opens this panel",
     keyRight: "right", keyRightAction: "pause 30 min",
@@ -440,7 +440,7 @@ Item {
         spacing: Style.space(3)
 
         Text {
-          text: "Jarvis"
+          text: "Eros"
           color: panel.fg
           font.family: panel.fontFamily
           font.pixelSize: Style.font.heading

@@ -42,7 +42,7 @@ def main() -> None:
                   Path.home() / '.local/share/jarvis/router-tools/scripts/install-router-local.sh']
     installer = next((path for path in candidates if path.is_file()), None)
     if installer is None:
-        raise SystemExit('Optional installer missing; update Jarvis with install.sh --update.')
+        raise SystemExit('Optional installer missing; update Eros with install.sh --update.')
     raise SystemExit(subprocess.run(['bash', str(installer)]).returncode)
 
 

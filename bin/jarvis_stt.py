@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Reconhecimento de fala do Jarvis: backends atrás de uma interface comum.
+"""Reconhecimento de fala do Eros: backends atrás de uma interface comum.
 
     stt = build_transcriber(cfg, terms=[...])   # auto/local/nemotron/openai
     session = stt.begin(on_partial=lambda txt: ...)
@@ -46,7 +46,7 @@ OPENAI_MAX_TEXT_CHARS = 32_000               # transcript acumulado (parcial ou 
 
 # Pesos do Whisper: baixados do Hugging Face na primeira execução, sempre de
 # uma revisão FIXA (commit) — o hub verifica cada arquivo contra o sha256 do
-# commit — e para um diretório próprio do Jarvis (removido por --uninstall --purge).
+# commit — e para um diretório próprio do Eros (removido por --uninstall --purge).
 # Consultado em 2026-09-04 (`https://huggingface.co/api/models/<repo>` → sha).
 WHISPER_REVISIONS = {
     "tiny": "d90ca5fe260221311c53c58e660288d3deb8d356",
@@ -587,7 +587,7 @@ if __name__ == "__main__":
     if sr != SAMPLE_RATE:
         x = np.arange(len(a)) / sr
         a = np.interp(np.arange(0, x[-1], 1 / SAMPLE_RATE), x, a.astype(np.float64)).astype(np.int16)
-    stt = build_transcriber({"stt_provider": want}, terms=["Jarvis"])
+    stt = build_transcriber({"stt_provider": want}, terms=["Eros"])
     sess = stt.begin(on_partial=lambda t: print(f"   … {t!r}"))
     t0 = time.time()
     for i in range(0, len(a), 1280):

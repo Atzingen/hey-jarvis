@@ -93,7 +93,7 @@ def install(device: str) -> None:
 
 
 class NemotronServer:
-    """Um servidor privado por processo Jarvis, encerrado junto com seu dono."""
+    """Um servidor privado por processo Eros, encerrado junto com seu dono."""
 
     def __init__(self, device: str = 'auto'):
         self.device = device

@@ -1,7 +1,7 @@
 import QtQuick
 
 // Anel de barras radiais ao redor do avatar: cada barra sobe com a voz
-// (envelope da fala do Jarvis, ou o microfone no ditado). Nas outras fases o
+// (envelope da fala do Eros, ou o microfone no ditado). Nas outras fases o
 // anel "respira" (ouvindo), gira (pensando/transcrevendo) ou pulsa (autorização).
 Canvas {
   id: ring
