@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Janela standalone do painel do Eros via Qt puro (PySide6).
+"""Janela standalone do painel do Er0s via Qt puro (PySide6).
 
 É o caminho pra rodar a MESMA interface do popup da bar fora do Omarchy
 (Ubuntu, Fedora…), onde não existe quickshell: carrega app/qs/main.qml, que
@@ -96,7 +96,7 @@ class Bridge(QObject):
 def main() -> int:
     base = app_dir(sys.argv)
     app = QGuiApplication(sys.argv)
-    app.setApplicationName("Eros")
+    app.setApplicationName("Er0s")
     bridge = Bridge()
     bridge.poll()
     engine = QQmlApplicationEngine()

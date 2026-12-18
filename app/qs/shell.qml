@@ -4,7 +4,7 @@ import qs.Commons
 // Qualificado: desde o Qt 6.12 um `Color` solto resolve para o tipo Color do próprio QtQuick.
 import qs.Commons as Commons
 
-// Janela standalone do painel do Eros rodando em quickshell (Omarchy/Arch):
+// Janela standalone do painel do Er0s rodando em quickshell (Omarchy/Arch):
 //   quickshell -p <este diretório>
 // Renderiza o MESMO PanelContent.qml do popup da bar (arquivo real neste
 // diretório — o quickshell só carrega arquivos dentro do config root); o estado vem do
@@ -12,7 +12,7 @@ import qs.Commons as Commons
 ShellRoot {
   FloatingWindow {
     id: win
-    title: "Eros"
+    title: "Er0s"
     color: Commons.Color.popups.background
     implicitWidth: panel.implicitWidth + 36
     implicitHeight: panel.implicitHeight + 32

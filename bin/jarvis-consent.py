@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Janela de autorização do Eros (system_access = "ask").
+"""Janela de autorização do Er0s (system_access = "ask").
 
 Aberta por jarvis_consent.ask() num terminal flutuante. Mostra o que o modelo
 quer executar — o comando exato, o diretório, a pergunta que originou — e

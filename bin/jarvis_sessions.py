@@ -57,7 +57,7 @@ class SubmissionUnknown(Exception):
 
 def session_dir(identifier: str) -> Path:
     if not re.fullmatch(r'[a-f0-9]{32}', identifier):
-        raise ValueError('Invalid Eros session ID')
+        raise ValueError('Invalid Er0s session ID')
     return SESSIONS_DIR / identifier
 
 
@@ -252,7 +252,7 @@ def open_terminal(session: SessionRef) -> None:
     argv = adapter.attach_argv(session)
     if not shutil.which('alacritty'):
         raise SessionUnsupported('terminal_not_installed')
-    subprocess.Popen(['alacritty', '--title', 'Eros · ' + session.provider,
+    subprocess.Popen(['alacritty', '--title', 'Er0s · ' + session.provider,
                       '--working-directory', str(session.cwd), '-e', *argv],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      start_new_session=True)

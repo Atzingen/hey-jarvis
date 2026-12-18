@@ -4,7 +4,7 @@
   "name": "hey-er0s",
   "version": "2.5.0",
   "author": "Gustavo von Atzingen",
-  "description": "hey-er0s (Eros): assistente vocale italiano maschile, locale, con OpenCode e accesso al computer. Parola di attivazione e barra Omarchy.",
+  "description": "hey-er0s (Er0s): assistente vocale italiano maschile, locale, con OpenCode e accesso al computer. Parola di attivazione e barra Omarchy.",
   "homepage": "https://github.com/autcir/hey-er0s",
   "kinds": [
     "bar-widget"
@@ -13,8 +13,8 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "Eros",
-    "description": "Eros: voce italiana maschile, parola di attivazione e pannello.",
+    "displayName": "Er0s",
+    "description": "Er0s: voce italiana maschile, parola di attivazione e pannello.",
     "category": "System",
     "defaultSection": "center",
     "allowMultiple": false

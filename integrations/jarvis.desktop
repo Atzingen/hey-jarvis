@@ -1,9 +1,9 @@
-# Entrada de desktop do Eros — o install.sh copia isto pra
+# Entrada de desktop do Er0s — o install.sh copia isto pra
 # ~/.local/share/applications/jarvis.desktop trocando @BIN@ pelo caminho real,
-# então "Eros" aparece na busca de aplicativos (GNOME, KDE, walker/omarchy…).
+# então "Er0s" aparece na busca de aplicativos (GNOME, KDE, walker/omarchy…).
 [Desktop Entry]
 Type=Application
-Name=Eros
+Name=Er0s
 GenericName=Voice assistant
 Comment=Local-first voice assistant — status, voice guide, dictation and controls
 Comment[pt_BR]=Assistente de voz local — status, guia de voz, ditado e controles

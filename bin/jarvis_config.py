@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""Configuração do Eros: schema, defaults, load/save e perfis.
+"""Configuração do Er0s: schema, defaults, load/save e perfis.
 
 Arquivo do usuário: ~/.config/jarvis/config.toml (só as chaves alteradas).
 Perfis salvos:      ~/.config/jarvis/profiles/<nome>.toml
 Defaults:           SETTINGS abaixo (o comportamento "de fábrica").
 
-Uso como CLI (chamado por `jarvis config ...`):
+Uso como CLI (chamado por `hey-er0s config ...`):
     jarvis_config.py show            # todas as chaves, valor atual e default
     jarvis_config.py get <chave>
     jarvis_config.py set <chave> <valor>
@@ -73,7 +73,7 @@ def mask(value: str) -> str:
 SETTINGS: list[Setting] = [
     # --- principais -------------------------------------------------
     Setting("language", "it", "Idioma",
-            "Idioma em que o Eros fala e entende. Define também a voz padrão e o idioma do reconhecimento.",
+            "Idioma em que o Er0s fala e entende. Define também a voz padrão e o idioma do reconhecimento.",
             group="Geral", choices=jarvis_i18n.LANGUAGES),
     Setting("wake_word_enabled", True, "Escuta da palavra-chave",
             "on = fica escutando \"ehi er0s\"; off = mic fechado quando ocioso — só o "
@@ -201,6 +201,9 @@ SETTINGS: list[Setting] = [
             "Esforço de raciocínio do pense bem.",
             group="Modelos", choices=EFFORTS),
 
+    Setting("microphone", "", "Microfone",
+            "Nome o indice del dispositivo di ingresso; vuoto = solo microfono di sistema, mai monitor di app.",
+            group="Voz"),
     Setting("voice", "auto", "Voz (Piper)",
             "auto escolhe a voz do idioma; arquivos .onnx em ~/.local/share/piper-voices.",
             group="Voz", choices=available_voices(), free_choices=True),
@@ -211,7 +214,7 @@ SETTINGS: list[Setting] = [
             "Frase falada quando a palavra-chave dispara. Vazio = padrão do idioma.",
             group="Voz"),
     Setting("address", "", "Tratamento",
-            "Como o Eros se dirige a você nas falas fixas e no prompt (senhor, chefe, um nome...). "
+            "Como o Er0s se dirige a você nas falas fixas e no prompt (senhor, chefe, um nome...). "
             "Vazio = \"senhor\" / \"sir\" pelo idioma. O modelo é instruído a nunca usar seu nome por conta própria.",
             group="Voz"),
 
@@ -219,12 +222,12 @@ SETTINGS: list[Setting] = [
             "Janela flutuante com fase, countdown, trocas e dicas.",
             group="Interface"),
     Setting("window_style", "auto", "Estilo da janela",
-            "auto = gráfica (quickshell no Omarchy; senão PySide6) com o avatar do Eros e o anel "
+            "auto = gráfica (quickshell no Omarchy; senão PySide6) com o avatar do Er0s e o anel "
             "que pulsa com a voz, ou terminal onde não há Qt; graphic = só gráfica; terminal = a "
             "janela de texto (alacritty).",
             group="Interface", choices=["auto", "graphic", "terminal"]),
     Setting("picoh", "auto", "Robô Picoh",
-            "auto = se um Picoh (robô da Ohbot) estiver no USB ele vira o rosto do Eros: cor da "
+            "auto = se um Picoh (robô da Ohbot) estiver no USB ele vira o rosto do Er0s: cor da "
             "base por fase, boca no ritmo da voz, olhos; off = não procura o robô.",
             group="Interface", choices=["auto", "off"]),
 
@@ -253,7 +256,7 @@ SETTINGS: list[Setting] = [
             group="Ditado"),
 
     Setting("narration", "auto", "Narrar o progresso enquanto pensa",
-            "A cada N segundos o Eros fala o que o modelo está fazendo. auto = detecta "
+            "A cada N segundos o Er0s fala o que o modelo está fazendo. auto = detecta "
             "(Ollama+GPU → local; senão chave OpenAI → openai; senão templates); local = Ollama; "
             "openai = API; self = o próprio modelo narra; templates = frases fixas; off = mudo.",
             group="Narração", choices=["auto", "local", "openai", "self", "templates", "off"]),
@@ -338,11 +341,11 @@ SETTINGS: list[Setting] = [
             "Frames de 160 ms medindo o vazamento antes de permitir interromper.",
             section="advanced", group="Interrupção (barge-in)", min=1, max=12, step=1),
     Setting("barge_hits_tts", "3/4", "Barge-in durante a fala (N/M)",
-            "Dispara com N dos últimos M frames com fala, enquanto o Eros fala.",
+            "Dispara com N dos últimos M frames com fala, enquanto o Er0s fala.",
             section="advanced", group="Interrupção (barge-in)",
             choices=["2/3", "3/4", "4/5", "4/6"]),
     Setting("barge_hits_idle", "2/3", "Barge-in pensando (N/M)",
-            "Idem, enquanto o Eros só pensa (sem TTS).",
+            "Idem, enquanto o Er0s só pensa (sem TTS).",
             section="advanced", group="Interrupção (barge-in)",
             choices=["1/2", "2/3", "3/4"]),
     Setting("interrupt_threshold_boost", 0.2, "Wake word durante resposta (+)",
@@ -481,8 +484,8 @@ def _toml_value(value) -> str:
 
 def dump_toml(cfg: dict, only_changed: bool = True) -> str:
     """Serializa com comentários (label + help); por default só chaves != default."""
-    lines = ["# Eros — configuração do usuário. Chaves ausentes usam o default.",
-             "# Edite pela UI (`jarvis config`) ou à mão; `jarvis config show` lista tudo.", ""]
+    lines = ["# Er0s — configuração do usuário. Chaves ausentes usam o default.",
+             "# Edite pela UI (`hey-er0s config`) ou à mão; `hey-er0s config show` lista tudo.", ""]
     current_group = None
     for s in SETTINGS:
         value = cfg.get(s.key, s.default)

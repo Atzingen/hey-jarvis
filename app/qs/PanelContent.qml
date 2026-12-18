@@ -4,7 +4,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Conteúdo do painel do Eros — o MESMO QML nos dois lugares:
+// Conteúdo do painel do Er0s — o MESMO QML nos dois lugares:
 //   - no popup do widget da bar (BarWidget.qml), com os módulos reais do omarchy-shell;
 //   - na janela standalone (`jarvis app`), com os shims de app/qs (quickshell ou PySide6).
 // Recebe o estado por propriedades e pede ações pelo sinal runRequested.
@@ -91,7 +91,7 @@ Item {
       ["«vai a dormire»", "sospende il computer"]
     ],
     dictTitle: "DETTATURA",
-    dictReady: "pronto", dictRecording: "registro", dictNeedsOn: "Eros spento",
+    dictReady: "pronto", dictRecording: "registro", dictNeedsOn: "Er0s spento",
     dictIntro: "Da voce a testo: parla e il testo viene trascritto e incollato nella finestra attiva (in cima agli appunti).",
     dictK: "premi, parla, premi di nuovo",
     dictL: "tieni premuto e parla, rilascia per incollare",
@@ -101,7 +101,7 @@ Item {
     keysTitle: "SCORCIATOIE",
     keyH: "parla ora, senza «ehi er0s»",
     keyDictToggle: "dettatura (interruttore)", keyDictPtt: "dettatura (tieni premuto)",
-    keyJ: "chiama Eros (lo accende se serve)",
+    keyJ: "chiama Er0s (lo accende se serve)",
     keyWakeToggle: "accende/spegne l'ascolto di «ehi er0s»",
     keyClick: "clic", keyClickAction: "apre questo pannello",
     keyRight: "destro", keyRightAction: "pausa 30 min",
@@ -130,7 +130,7 @@ Item {
       ["“pode dormir”", "suspende o computador"]
     ],
     dictTitle: "DITADO",
-    dictReady: "pronto", dictRecording: "gravando", dictNeedsOn: "Eros desligado",
+    dictReady: "pronto", dictRecording: "gravando", dictNeedsOn: "Er0s desligado",
     dictIntro: "Speech-to-text: fale e o texto é transcrito e colado na janela ativa (vai pro topo do clipboard).",
     dictK: "aperta, fala, aperta de novo",
     dictL: "segura e fala, solta pra colar",
@@ -140,7 +140,7 @@ Item {
     keysTitle: "ATALHOS",
     keyH: "falar agora, sem “ehi er0s”",
     keyDictToggle: "ditado (toggle)", keyDictPtt: "ditado (push-to-talk)",
-    keyJ: "chama o Eros (liga se necessário)",
+    keyJ: "chama o Er0s (liga se necessário)",
     keyWakeToggle: "liga/desliga a escuta de “ehi er0s”",
     keyClick: "clique", keyClickAction: "abre este painel",
     keyRight: "direito", keyRightAction: "pausa 30 min",
@@ -169,7 +169,7 @@ Item {
       ["“go to sleep”", "suspends the computer"]
     ],
     dictTitle: "DICTATION",
-    dictReady: "ready", dictRecording: "recording", dictNeedsOn: "Eros off",
+    dictReady: "ready", dictRecording: "recording", dictNeedsOn: "Er0s off",
     dictIntro: "Speech-to-text: talk and the text is transcribed and pasted into the active window (top of the clipboard).",
     dictK: "press · talk · press again",
     dictL: "hold to talk, release to paste",
@@ -179,7 +179,7 @@ Item {
     keysTitle: "KEYBINDINGS",
     keyH: "talk now, no “ehi er0s” needed",
     keyDictToggle: "dictation (toggle)", keyDictPtt: "dictation (push-to-talk)",
-    keyJ: "calls Eros (starts it if needed)",
+    keyJ: "calls Er0s (starts it if needed)",
     keyWakeToggle: "toggles “ehi er0s” listening",
     keyClick: "click", keyClickAction: "opens this panel",
     keyRight: "right", keyRightAction: "pause 30 min",
@@ -480,7 +480,7 @@ Item {
         spacing: Style.space(3)
 
         Text {
-          text: "Eros"
+          text: "Er0s"
           color: panel.fg
           font.family: panel.fontFamily
           font.pixelSize: Style.font.heading

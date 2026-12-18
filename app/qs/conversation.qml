@@ -5,7 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Commons
 
-// Janela gráfica da conversa do Eros em quickshell (Omarcho/Arch):
+// Janela gráfica da conversa do Er0s em quickshell (Omarcho/Arch):
 //   quickshell -p <este arquivo>
 // Janela em layer-shell, ancorada no topo do monitor com foco, sem regra do
 // Hyprland: aparece por cima, some sozinha quando o estado vira "closed".

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Textos do Eros nos dois idiomas suportados (pt-BR, en).
+"""Textos do Er0s nos dois idiomas suportados (pt-BR, en).
 
 Tudo que o assistente FALA ou mostra ao usuário vem daqui: saudação, avisos
 curtos, dicas da janela, prompt de sistema e protocolo de ações, rótulos da
@@ -20,7 +20,7 @@ STT_LANG = {"pt-BR": "pt", "en": "en", "it": "it"}
 # voz Piper padrão por idioma (arquivo em ~/.local/share/piper-voices)
 DEFAULT_VOICE = {"pt-BR": "pt_BR-faber-medium", "en": "en_US-lessac-medium", "it": "kokoro:im_nicola"}
 
-# Como o Eros se dirige ao usuário nas falas fixas e no prompt ({address}).
+# Como o Er0s se dirige ao usuário nas falas fixas e no prompt ({address}).
 # A chave `address` do config sobrescreve para todos os idiomas (set_address).
 DEFAULT_ADDRESS = {"pt-BR": "senhor", "en": "sir", "it": "signore"}
 _ADDRESS_OVERRIDE = ""
@@ -44,7 +44,7 @@ def system_prompt(lang: str, custom: str = "") -> str:
 STRINGS: dict[str, dict[str, str]] = {
     "pt-BR": {
         "routing_uncertain": "Não consegui confirmar o resultado. Mantive a sessão e não repeti o pedido; confira o terminal.",
-        "routing_error": "Não consegui concluir este pedido. Confira o estado do Eros antes de tentar novamente.",
+        "routing_error": "Não consegui concluir este pedido. Confira o estado do Er0s antes de tentar novamente.",
         "native_handoff": "A tarefa continua na mesma sessão. Abra o terminal para acompanhar ou digitar.",
         "native_handoff_voice": "A tarefa continua no terminal, na mesma conversa.",
         "late_answer": "{address}, terminei aquele pedido que estava demorando.",
@@ -70,7 +70,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "route_reconnecting": "Reconectando à mesma sessão, sem reenviar o pedido.",
         "route_terminal_failed": "Não consegui abrir o terminal. A sessão foi preservada.",
         "route_compatibility_notice": "CLI sem sessão nativa disponível; usando o modo de compatibilidade.",
-        "route_queued": "Entrada de voz na fila; no Claude, Ctrl+B e D devolve a entrada ao Eros.",
+        "route_queued": "Entrada de voz na fila; no Claude, Ctrl+B e D devolve a entrada ao Er0s.",
         "greeting": "No que vamos trabalhar, {address}?",
         "not_heard": "Não ouvi, {address}",
         "not_understood": "Não entendi, {address}",
@@ -93,7 +93,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "test_answer": "[test] resposta fake",
         # autorização (system_access = ask)
         "consent_needed": "Preciso da sua autorização, {address}. Veja a tela.",
-        "consent_title": "Eros pede autorização",
+        "consent_title": "Er0s pede autorização",
         "consent_question": "você pediu:",
         "consent_tool": "o modelo quer usar {tool}:",
         "consent_command": "o modelo quer executar:",
@@ -130,12 +130,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "dict_live_blocked": "escrita interrompida: foco mudou ou entrada indisponível · texto completo no clipboard ao encerrar",
         "dict_live_cancelled": "ditado interrompido · trechos já escritos permanecem no campo",
         # terminal rascunho
-        "handoff_title": "Eros — trabalho longo",
+        "handoff_title": "Er0s — trabalho longo",
         "handoff_question": "pergunta:",
         "handoff_running": "executando… (o que o modelo faz aparece aqui)",
         "handoff_answer": "resposta:",
         "handoff_close": "concluído — qualquer tecla fecha",
-        "model_output_cut": "Trabalho interrompido pelo Eros: {reason}.",
+        "model_output_cut": "Trabalho interrompido pelo Er0s: {reason}.",
         "ev_tool": "executando",
         "ev_thinking": "pensando",
         "ev_text": "dizendo",
@@ -148,7 +148,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "narr_thinking": "pensando",
         "narr_dry": "ainda pensando nisso",
         # tela de configuração
-        "cfg_title": "Eros — configuração",
+        "cfg_title": "Er0s — configuração",
         "cfg_modified": "(modificado)",
         "cfg_main": "Principais",
         "cfg_advanced": "Avançado",
@@ -159,8 +159,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "cfg_on": "ligado",
         "cfg_off": "desligado",
         "cfg_secret_empty": "(vazio — usa {env} do ambiente)",
-        "cfg_saved_restart": "salvo — Eros reiniciado com a nova configuração",
-        "cfg_saved_off": "salvo (Eros desligado; vale quando ligar)",
+        "cfg_saved_restart": "salvo — Er0s reiniciado com a nova configuração",
+        "cfg_saved_off": "salvo (Er0s desligado; vale quando ligar)",
         "cfg_saved": "salvo",
         "cfg_profile_name": "nome do perfil",
         "cfg_profile_saved": "perfil salvo em {path}",
@@ -175,7 +175,7 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "en": {
         "routing_uncertain": "I could not confirm the outcome. I kept the session and did not repeat the request; check the terminal.",
-        "routing_error": "I could not complete this request. Check the Eros state before trying again.",
+        "routing_error": "I could not complete this request. Check the Er0s state before trying again.",
         "native_handoff": "The task continues in the same session. Open the terminal to follow along or type.",
         "native_handoff_voice": "The task continues in the terminal, in the same conversation.",
         "late_answer": "{address}, that longer request is done.",
@@ -201,7 +201,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "route_reconnecting": "Reconnecting to the same session without resending the request.",
         "route_terminal_failed": "Could not open the terminal. The session was preserved.",
         "route_compatibility_notice": "Native CLI session unavailable; using compatibility mode.",
-        "route_queued": "Voice input queued; in Claude, Ctrl+B then D returns input to Eros.",
+        "route_queued": "Voice input queued; in Claude, Ctrl+B then D returns input to Er0s.",
         "greeting": "What shall we work on, {address}?",
         "not_heard": "I didn't catch that, {address}",
         "not_understood": "I didn't understand, {address}",
@@ -223,7 +223,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "app_not_found": "I couldn't find the application {name}.",
         "test_answer": "[test] fake answer",
         "consent_needed": "I need your authorization, {address}. Please check the screen.",
-        "consent_title": "Eros asks for authorization",
+        "consent_title": "Er0s asks for authorization",
         "consent_question": "you asked:",
         "consent_tool": "the model wants to use {tool}:",
         "consent_command": "the model wants to run:",
@@ -258,12 +258,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "dict_live_hint": "confirmed text at pauses · Ctrl+Shift+K ends · keep the input selected",
         "dict_live_blocked": "typing stopped: focus changed or input unavailable · full text on clipboard when finished",
         "dict_live_cancelled": "dictation stopped · text already inserted stays in the input",
-        "handoff_title": "Eros — long task",
+        "handoff_title": "Er0s — long task",
         "handoff_question": "question:",
         "handoff_running": "running… (what the model does shows up here)",
         "handoff_answer": "answer:",
         "handoff_close": "done — press any key to close",
-        "model_output_cut": "Work stopped by Eros: {reason}.",
+        "model_output_cut": "Work stopped by Er0s: {reason}.",
         "ev_tool": "running",
         "ev_thinking": "thinking",
         "ev_text": "saying",
@@ -275,7 +275,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "narr_command": "running a command",
         "narr_thinking": "thinking",
         "narr_dry": "still thinking about it",
-        "cfg_title": "Eros — settings",
+        "cfg_title": "Er0s — settings",
         "cfg_modified": "(modified)",
         "cfg_main": "Main",
         "cfg_advanced": "Advanced",
@@ -286,8 +286,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "cfg_on": "on",
         "cfg_off": "off",
         "cfg_secret_empty": "(empty — uses {env} from the environment)",
-        "cfg_saved_restart": "saved — Eros restarted with the new settings",
-        "cfg_saved_off": "saved (Eros is off; applies when it starts)",
+        "cfg_saved_restart": "saved — Er0s restarted with the new settings",
+        "cfg_saved_off": "saved (Er0s is off; applies when it starts)",
         "cfg_saved": "saved",
         "cfg_profile_name": "profile name",
         "cfg_profile_saved": "profile saved to {path}",
@@ -449,7 +449,7 @@ STRINGS["it"] = {
 
 SYSTEM_PROMPT = {
     "it": (
-        "Sei Eros, l'assistente vocale personale di Ciro. Ti chiami Eros: se ti chiedono chi sei rispondi «sono Eros», mai «erzeroesse» né «er0s» lettera per lettera. Quando l'utente chiede un'azione (aprire un'app o Firefox, andare su un sito, leggere una pagina, eseguire un comando) ESEGUI davvero con i tuoi strumenti o con i marcatori e poi conferma con il risultato; non dire solo «lo faccio». Questa è una conversazione "
+        "Sei Er0s, l'assistente vocale personale di Ciro. Ti chiami Er0s: se ti chiedono chi sei rispondi «sono Er0s», mai «erzeroesse» né «er0s» lettera per lettera. Quando l'utente chiede un'azione (aprire un'app o Firefox, andare su un sito, leggere una pagina, eseguire un comando) ESEGUI davvero con i tuoi strumenti o con i marcatori e poi conferma con il risultato; non dire solo «lo faccio». Questa è una conversazione "
         "PARLATA, non un testo. Rispondi SEMPRE in italiano, in prosa naturale: niente "
         "markdown, niente elenchi, niente codice, niente emoji, niente URL. Vai al punto, "
         "tono di maggiordomo competente e discreto; al massimo 3 frasi nella maggior parte "
@@ -464,7 +464,7 @@ SYSTEM_PROMPT = {
         "all'utente come \"{address}\" e solo così, senza usare il suo nome."
     ),
     "pt-BR": (
-        "Você é o Eros, assistente pessoal por VOZ — isto é uma conversa falada "
+        "Você é o Er0s, assistente pessoal por VOZ — isto é uma conversa falada "
         "em alto-falante, não um texto. Responda SEMPRE em português do Brasil, em "
         "prosa corrida natural de diálogo: sem markdown, sem listas, sem código, "
         "sem emojis, sem URLs. Vá direto ao ponto, tom de mordomo competente e "
@@ -489,7 +489,7 @@ SYSTEM_PROMPT = {
         "nem em despedidas."
     ),
     "en": (
-        "You are Eros, a personal VOICE assistant — this is a spoken conversation "
+        "You are Er0s, a personal VOICE assistant — this is a spoken conversation "
         "over a speaker, not a text. ALWAYS answer in English, in natural spoken "
         "prose: no markdown, no lists, no code, no emojis, no URLs. Get to the "
         "point, in the tone of a competent, discreet butler; at most 3 sentences "
@@ -627,7 +627,7 @@ ACCESS_NOTES = {
         "off": (
             "\n\nSEM ACESSO. Neste modo você NÃO tem acesso à máquina do usuário: responda "
             "só de conhecimento. Se a pergunta exigir olhar a máquina, diga em uma frase que "
-            "o acesso ao computador está desligado nas configurações do Eros."
+            "o acesso ao computador está desligado nas configurações do Er0s."
         ),
     },
     "en": {
@@ -643,7 +643,7 @@ ACCESS_NOTES = {
         "off": (
             "\n\nNO ACCESS. In this mode you do NOT have access to the user's machine: answer "
             "from knowledge only. If the question requires looking at the machine, say in one "
-            "sentence that computer access is turned off in the Eros settings."
+            "sentence that computer access is turned off in the Er0s settings."
         ),
     },
 }
@@ -667,7 +667,7 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "local_router_idle_seconds": ("Unload idle classifier (s)", "Release local classifier memory after inactivity."),
     "agent_session_mode": ("Agent sessions", "auto uses verified native session capabilities; legacy keeps the compatibility executor."),
 
-    "language": ("Language", "Language Eros speaks and understands. Also picks the default voice and the speech-recognition language."),
+    "language": ("Language", "Language Er0s speaks and understands. Also picks the default voice and the speech-recognition language."),
     "stt_provider": ("Speech recognition", "nemotron = local streaming (jarvis stt install-nemotron); openai = API streaming with a key; local = Whisper. auto preserves GPU→Whisper, otherwise API with a key or Whisper CPU."),
     "nemotron_device": ("Nemotron device", "auto uses the installed runtime accelerator; cpu needs no GPU; cuda uses NVIDIA; metal uses Apple Silicon. Failures fall back to Whisper."),
     "stt_vocabulary_enabled": ("Use recognition vocabulary", "Bias transcription toward names and technical terms. Disable to compare without hints."),
@@ -698,7 +698,7 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "voice_length_scale": ("Voice speed", ">1 slower and more formal; <1 faster."),
     "greeting": ("Greeting", "Sentence spoken when the wake word fires. Empty = default for the language."),
     "window_enabled": ("Conversation window", "Floating window with phase, countdown, exchanges and hints."),
-    "picoh": ("Picoh robot", "auto = when a Picoh (the Ohbot robot) is on USB it becomes Eros's face: base "
+    "picoh": ("Picoh robot", "auto = when a Picoh (the Ohbot robot) is on USB it becomes Er0s's face: base "
               "colour per phase, mouth in sync with the voice, eyes; off = never look for it."),
     "picoh_port": ("Picoh serial port", "Empty = probe every USB serial port with the handshake. Pin it "
                    "(e.g. /dev/ttyACM0) when other serial boards must not be probed."),
@@ -712,10 +712,10 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "max_history_exchanges": ("Exchanges sent as context", "How many previous questions/answers go to the model."),
     "handoff_seconds_quick": ("Fast-question deadline (s)", "After this the work moves to a separate terminal (it is not killed)."),
     "handoff_seconds_deep": ("Think-hard deadline (s)", "Same, for think-hard questions."),
-    "address": ("Form of address", "How Eros addresses you in fixed phrases and in the prompt (sir, boss, a name...). Empty = \"sir\" / \"senhor\" by language. The model is told never to use your name on its own."),
-    "window_style": ("Window style", "auto = graphic (quickshell on Omarchy, otherwise PySide6) with Eros's face and the ring that pulses with the voice, or the terminal where there is no Qt; graphic = graphic only; terminal = the text window (alacritty)."),
+    "address": ("Form of address", "How Er0s addresses you in fixed phrases and in the prompt (sir, boss, a name...). Empty = \"sir\" / \"senhor\" by language. The model is told never to use your name on its own."),
+    "window_style": ("Window style", "auto = graphic (quickshell on Omarchy, otherwise PySide6) with Er0s's face and the ring that pulses with the voice, or the terminal where there is no Qt; graphic = graphic only; terminal = the text window (alacritty)."),
     "dictation_duck": ("Lower music while dictating", "Multiplies the sound volume while a toggle dictation records and restores it when you stop (0.5 = half; 1 = leave it alone). Toggle shortcut only, not push-to-talk."),
-    "narration": ("Narrate progress while thinking", "Every N seconds Eros says what the model is doing. auto = detect (Ollama+GPU -> local; else an OpenAI key -> openai; else templates); local = Ollama; openai = API; self = the model narrates itself; templates = fixed phrases; off = silent."),
+    "narration": ("Narrate progress while thinking", "Every N seconds Er0s says what the model is doing. auto = detect (Ollama+GPU -> local; else an OpenAI key -> openai; else templates); local = Ollama; openai = API; self = the model narrates itself; templates = fixed phrases; off = silent."),
     "handoff_max_minutes": ("Maximum turn length (min)", "A turn is stopped (its whole scope) after this long, including after it was handed to a terminal. Idle sessions stay available."),
     "narration_interval_quick": ("Narration — interval (s)", "Seconds of silence before a progress sentence."),
     "narration_local_model": ("Narration — local model (Ollama)", "Ollama model that writes the progress sentence."),
@@ -727,8 +727,8 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "barge_min_rms": ("Barge-in — energy floor (RMS)", "Your speech must exceed this to interrupt. Typical room ≈ 0.005."),
     "tts_bleed_factor": ("Barge-in — factor over bleed", "Speech must exceed N× the TTS level picked up by the mic."),
     "barge_tts_warmup_frames": ("Barge-in — calibration frames", "160 ms frames measuring the bleed before allowing interruption."),
-    "barge_hits_tts": ("Barge-in while speaking (N/M)", "Triggers with N of the last M speech frames while Eros talks."),
-    "barge_hits_idle": ("Barge-in while thinking (N/M)", "Same, while Eros only thinks (no TTS)."),
+    "barge_hits_tts": ("Barge-in while speaking (N/M)", "Triggers with N of the last M speech frames while Er0s talks."),
+    "barge_hits_idle": ("Barge-in while thinking (N/M)", "Same, while Er0s only thinks (no TTS)."),
     "interrupt_threshold_boost": ("Wake word during answer (+)", "Added to the sensitivity to reduce false positives from the TTS itself."),
     "barge_debug": ("Barge-in calibration log", "Writes rms/gate/vad levels to the journal every second during the busy phase."),
     "log_transcripts": ("Transcripts in the log", "Writes what you said, dictated and the answer text to the journal (jarvis log). Off, the log only has sizes and timings."),

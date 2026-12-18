@@ -4,13 +4,13 @@ import qs.Commons
 // Qualificado: desde o Qt 6.12 um `Color` solto resolve para o tipo Color do próprio QtQuick.
 import qs.Commons as Commons
 
-// Janela standalone do painel do Eros via Qt puro (PySide6) — o caminho pra
+// Janela standalone do painel do Er0s via Qt puro (PySide6) — o caminho pra
 // fora do Omarchy (Ubuntu etc., onde não há quickshell). Carregada por
 // bin/jarvis-panel.py, que expõe `bridge` (estado + execução de comandos).
 Window {
   id: win
   visible: true
-  title: "Eros"
+  title: "Er0s"
   color: Commons.Color.popups.background
   width: panel.implicitWidth + 36
   height: panel.implicitHeight + 32

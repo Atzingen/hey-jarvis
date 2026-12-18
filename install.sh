@@ -1,5 +1,5 @@
 #!/bin/bash
-# Eros installer — idempotent. Run from the plugin/repo folder:
+# Er0s installer — idempotent. Run from the plugin/repo folder:
 #   bash install.sh              # full install (python env, models, voices, scripts, systemd service)
 #   bash install.sh --update     # same, minus system packages: re-applies the lock, re-verifies
 #                                # models/voices, re-copies scripts, restarts the service (after git pull)
@@ -208,7 +208,7 @@ PY="$VENV/bin/python"
   # come from a fixed GitHub release of dscripka/openWakeWord and are verified
   # against their sha256 before being placed where the package looks for them
   # (its own resources/models directory inside the env). Only the ONNX files:
-  # Eros loads them with onnxruntime. The package's own download_models()
+  # Er0s loads them with onnxruntime. The package's own download_models()
   # helper (unpinned, no checksum) is never called.
   OWW_DIR="$("$PY" -c 'import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), "resources", "models"))')"
   say "openWakeWord models in $OWW_DIR"
@@ -264,7 +264,7 @@ install -Dm644 "$HERE/systemd/voice-launcher.service" "$UNIT_DIR/voice-launcher.
 # the model's working directory in `ask` mode: recreated empty at every install
 rm -rf "$SHARE/workdir"; mkdir -p "$SHARE/workdir"
 
-say "Installing desktop entry (Eros in the app launcher)"
+say "Installing desktop entry (Er0s in the app launcher)"
 mkdir -p "$HOME/.local/share/applications"
 sed "s|@BIN@|$BIN_DIR|" "$HERE/integrations/jarvis.desktop" | grep -v '^#' \
   > "$HOME/.local/share/applications/jarvis.desktop"
@@ -278,7 +278,7 @@ else
 fi
 sleep 2
 if systemctl --user is-active --quiet voice-launcher.service; then
-  say "Eros is running. Say \"ehi er0s\"."
+  say "Er0s is running. Say \"ehi er0s\"."
 else
   warn "service failed to start — check: journalctl --user -u voice-launcher -n 50"
 fi
@@ -291,4 +291,4 @@ Optional Hyprland keybindings (toggle, push-to-talk, dictation with Ctrl+Shift+K
   see integrations/hypr-bindings.lua — append it to ~/.config/hypr/bindings.lua
 EOF
 fi
-say "Settings: jarvis config   |   Logs: jarvis log"
+say "Settings: hey-er0s config   |   Logs: jarvis log"

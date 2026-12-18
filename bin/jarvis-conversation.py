@@ -1,8 +1,8 @@
 #!/usr/bin/python3
-"""Janela gráfica da conversa do Eros via Qt puro (PySide6) — o caminho fora
+"""Janela gráfica da conversa do Er0s via Qt puro (PySide6) — o caminho fora
 do Omarchy (Ubuntu etc., onde não há quickshell). Carrega
 app/qs/conversation-main.qml, que renderiza o MESMO ConversationContent.qml da
-versão quickshell: avatar do Eros, anel que pulsa com a voz, balões da conversa.
+versão quickshell: avatar do Er0s, anel que pulsa com a voz, balões da conversa.
 
 Só fornece o estado: $XDG_RUNTIME_DIR/jarvis-state.json (fase, trocas, dicas,
 escrito pelo voice-launcher) e jarvis-tts.json (envelope da fala em curso).
@@ -107,7 +107,7 @@ def _raw(path: Path) -> str:
 def main() -> int:
     base = app_dir(sys.argv)
     app = QGuiApplication(sys.argv)
-    app.setApplicationName("Eros")
+    app.setApplicationName("Er0s")
     bridge = Bridge()
     bridge.poll()
     engine = QQmlApplicationEngine()

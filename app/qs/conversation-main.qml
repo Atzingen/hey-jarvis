@@ -7,7 +7,7 @@ import qs.Commons
 Window {
   id: win
   visible: true
-  title: "Eros"
+  title: "Er0s"
   color: content.background
   width: content.implicitWidth
   height: content.implicitHeight

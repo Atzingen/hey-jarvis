@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""Tela principal do Eros no terminal — a mesma interface do painel da bar
+"""Tela principal do Er0s no terminal — a mesma interface do painel da bar
 do Omarchy, como aplicativo standalone (funciona em qualquer Linux).
 
 Mostra o estado do serviço, os chips de configuração, o guia de voz, o ditado
 (speech-to-text) e os atalhos, com botões de ação: ligar/desligar, pausar,
 ditar, logs e configuração. Aberta por `jarvis app` (terminal flutuante) ou
-pela entrada de desktop "Eros" no launcher de aplicativos.
+pela entrada de desktop "Er0s" no launcher de aplicativos.
 
 Só stdlib (curses); textos seguem a chave `language` do config, como o resto.
 """
@@ -51,7 +51,7 @@ STRINGS = {
             ("“pode dormir”", "suspende o computador"),
         ],
         "dict_title": "DITADO",
-        "dict_ready": "pronto", "dict_recording": "gravando", "dict_off": "Eros desligado",
+        "dict_ready": "pronto", "dict_recording": "gravando", "dict_off": "Er0s desligado",
         "dict_intro": "Speech-to-text: fale e o texto é transcrito e colado na janela ativa.",
         "dict_rows": [
             ("Ctrl+Shift+K", "aperta, fala, aperta de novo"),
@@ -61,19 +61,19 @@ STRINGS = {
         "keys_title": "ATALHOS",
         "keys_rows": [
             ("Ctrl+Shift+H", "falar agora, sem “ehi er0s”"),
-            ("Ctrl+Shift+J", "chama o Eros (liga se necessário)"),
+            ("Ctrl+Shift+J", "chama o Er0s (liga se necessário)"),
             ("Ctrl+Alt+Shift+J", "liga/desliga a escuta de ehi er0s"),
             ("Esc na revisão", "pula a revisão e usa o texto bruto"),
             ("Ctrl+Shift+K", "ditado (toggle)"),
             ("Ctrl+Shift+L", "ditado (push-to-talk)"),
-            ("jarvis config", "configuração no terminal"),
+            ("hey-er0s config", "configuração no terminal"),
         ],
         "btn_on": "Ligar", "btn_off": "Desligar", "btn_pause": "Pausar 30 min",
         "btn_wake_on": "Ligar “ehi er0s”", "btn_wake_off": "Desligar “ehi er0s”",
         "btn_dictate": "Ditar agora", "btn_dictate_stop": "Parar e colar",
         "btn_logs": "Logs", "btn_config": "Config", "btn_quit": "Sair",
         "hint": "←/→ ou Tab navega · Enter executa · atalhos: l liga/desliga  w wake  p pausa  d dita  g logs  c config · q sai",
-        "logs_hint": "Ctrl+C volta pra tela do Eros",
+        "logs_hint": "Ctrl+C torna alla schermata di Er0s",
     },
     "en": {
         "status_on": "Active — listening for “ehi er0s”",
@@ -98,7 +98,7 @@ STRINGS = {
             ("“go to sleep”", "suspends the computer"),
         ],
         "dict_title": "DICTATION",
-        "dict_ready": "ready", "dict_recording": "recording", "dict_off": "Eros off",
+        "dict_ready": "ready", "dict_recording": "recording", "dict_off": "Er0s off",
         "dict_intro": "Speech-to-text: talk and the text is transcribed and pasted into the active window.",
         "dict_rows": [
             ("Ctrl+Shift+K", "press, talk, press again"),
@@ -108,19 +108,19 @@ STRINGS = {
         "keys_title": "KEYBINDINGS",
         "keys_rows": [
             ("Ctrl+Shift+H", "talk now, no “ehi er0s” needed"),
-            ("Ctrl+Shift+J", "calls Eros (starts it if needed)"),
+            ("Ctrl+Shift+J", "calls Er0s (starts it if needed)"),
             ("Ctrl+Alt+Shift+J", "toggles ehi er0s listening"),
             ("Esc while polishing", "skips polishing and uses raw text"),
             ("Ctrl+Shift+K", "dictation (toggle)"),
             ("Ctrl+Shift+L", "dictation (push-to-talk)"),
-            ("jarvis config", "settings in the terminal"),
+            ("hey-er0s config", "settings in the terminal"),
         ],
         "btn_on": "Turn on", "btn_off": "Turn off", "btn_pause": "Pause 30 min",
         "btn_wake_on": "Wake word on", "btn_wake_off": "Wake word off",
         "btn_dictate": "Dictate now", "btn_dictate_stop": "Stop and paste",
         "btn_logs": "Logs", "btn_config": "Settings", "btn_quit": "Quit",
         "hint": "←/→ or Tab moves · Enter runs · hotkeys: l toggle  w wake  p pause  d dictate  g logs  c settings · q quits",
-        "logs_hint": "Ctrl+C returns to the Eros screen",
+        "logs_hint": "Ctrl+C returns to the Er0s screen",
     },
 }
 
@@ -335,7 +335,7 @@ class App:
         x0 = 1
 
         # hero
-        self.put(0, x0, "Eros", curses.A_BOLD)
+        self.put(0, x0, "Er0s", curses.A_BOLD)
         line, color = self.state_line()
         dot = "●" if (self.state in ("on", "paused") or self.dictating) else "○"
         y = 1

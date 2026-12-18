@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Picoh (o robô da Ohbot) como rosto do Eros.
+"""Picoh (o robô da Ohbot) como rosto do Er0s.
 
 O robô é um espectador dos mesmos arquivos que a janela da conversa lê:
 
@@ -577,7 +577,7 @@ def demo(picoh: Picoh) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Picoh como rosto do Eros")
+    ap = argparse.ArgumentParser(description="Picoh como rosto do Er0s")
     ap.add_argument("--port", default="", help="porta serial (vazio = procura pelo handshake)")
     ap.add_argument("--fake", action="store_true", help="sem robô: imprime os comandos")
     ap.add_argument("--probe", action="store_true", help="só procura o robô e sai")

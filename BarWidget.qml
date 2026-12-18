@@ -6,8 +6,8 @@ import qs.Commons as Commons
 import qs.Ui
 import "app/qs" as Shared
 
-// Eros bar widget. The icon shows the voice-launcher.service state; hovering
-// shows a one-line tooltip ("Eros — active"), a click opens the panel
+// Er0s bar widget. The icon shows the voice-launcher.service state; hovering
+// shows a one-line tooltip ("Er0s — active"), a click opens the panel
 // (PanelContent.qml — the same QML the standalone `jarvis app` window renders).
 // State plumbing lives in StatusPoller.qml, also shared.
 // Texts follow the `language` key of ~/.config/jarvis/config.toml.
@@ -62,11 +62,11 @@ BarWidget {
     active: poller.serviceState === "on" || poller.dictating  // modo manual: cérebro sem cor de ativo
     // Active state in the theme accent (the bar default falls back to `urgent`, red).
     activeColor: poller.dictating ? Commons.Color.urgent : Commons.Color.accent
-    tooltipText: root.popupOpen ? "" : "Eros — " + root.stateWord
+    tooltipText: root.popupOpen ? "" : "Er0s — " + root.stateWord
 
     onPressed: function(b) {
       if (!root.bar) return
-      if (b === Qt.RightButton) { if (poller.installed) root.run("hey-er0s pause 30m && notify-send -t 1500 Eros 'paused 30 min'") }
+      if (b === Qt.RightButton) { if (poller.installed) root.run("hey-er0s pause 30m && notify-send -t 1500 Er0s 'paused 30 min'") }
       else if (b === Qt.MiddleButton) { if (poller.installed) root.run("hey-er0s dictate toggle") }
       else root.togglePanel()
     }

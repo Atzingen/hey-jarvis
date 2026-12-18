@@ -89,11 +89,11 @@ def install(device: str) -> None:
                 'model': MODEL_REPO, 'revision': MODEL_REVISION, 'sha256': MODEL_SHA}
     (ROOT / 'installed.json').write_text(json.dumps(manifest, indent=2) + '\n')
     archive.unlink(missing_ok=True)
-    print('Instalado. Ative em Reconhecimento de fala: nemotron; ou jarvis config set stt_provider nemotron.')
+    print('Instalado. Ative em Reconhecimento de fala: nemotron; ou hey-er0s config set stt_provider nemotron.')
 
 
 class NemotronServer:
-    """Um servidor privado por processo Eros, encerrado junto com seu dono."""
+    """Um servidor privado por processo Er0s, encerrado junto com seu dono."""
 
     def __init__(self, device: str = 'auto'):
         self.device = device

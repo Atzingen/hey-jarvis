@@ -8,7 +8,7 @@
     level_of(chunk)            nível 0..1 de um chunk int16, pro medidor da janela
 
 O fluxo em si (gravar até a tecla, transcrever, revisar, colar) fica em
-voice-launcher.run_dictation, que reaproveita o mic, o STT e a janela do Eros.
+voice-launcher.run_dictation, que reaproveita o mic, o STT e a janela do Er0s.
 """
 
 from __future__ import annotations

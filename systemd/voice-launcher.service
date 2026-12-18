@@ -1,5 +1,5 @@
 [Unit]
-Description=Voice launcher (hey jarvis -> dev-layout)
+Description=Er0s voice assistant (ehi er0s)
 # Precisa do WAYLAND_DISPLAY (wl-copy/wtype/quickshell): só sobe depois que o
 # compositor exporta o ambiente para o systemd --user (graphical-session.target)
 After=pipewire.service pipewire-pulse.service graphical-session.target
@@ -15,7 +15,7 @@ RestartSec=5
 StandardOutput=journal
 StandardError=journal
 # Arquivos que o serviço cria (estado, temporários das chamadas ao modelo)
-# nascem 0600; apps lançados pelo Jarvis voltam ao umask padrão (launch_detached).
+# nascem 0600; apps lançados por Er0s voltam ao umask padrão (launch_detached).
 UMask=0077
 NoNewPrivileges=yes
 LockPersonality=yes

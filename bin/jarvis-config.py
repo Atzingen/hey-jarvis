@@ -1,10 +1,10 @@
 #!/usr/bin/python3
-"""Tela de configuração do Eros (TUI curses).
+"""Tela de configuração do Er0s (TUI curses).
 
 Principais em cima; "Avançado" recolhido — Enter no cabeçalho expande.
     ↑/↓ j/k    navegar            ←/→ ou Enter   alterar (cicla opções / edita)
     d          voltar ao default   D              todos os defaults
-    s          salvar (reinicia o Eros se estiver ativo)
+    s          salvar (reinicia o Er0s se estiver ativo)
     p          salvar como perfil  o              abrir (carregar) perfil
     e          editar o config.toml no $EDITOR
     q / Esc    sair (com alteração pendente: s salva e sai, n sai sem salvar)

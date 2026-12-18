@@ -11,8 +11,8 @@
 #   jarvis log                # journalctl -f no serviço
 #   jarvis dictate [toggle|start|stop|cancel|skip]   # skip pula a revisão do ditado
 #   jarvis app                # tela principal (status, guia, ditado, ações) em terminal flutuante
-#   jarvis config             # tela de configuração (terminal flutuante)
-#   jarvis config show|get <k>|set <k> <v>|reset [<k>]|path
+#   hey-er0s config             # tela de configuração (terminal flutuante)
+#   hey-er0s config show|get <k>|set <k> <v>|reset [<k>]|path
 #   jarvis router status|install-local # roteamento opcional
 #   jarvis stt install-nemotron|status  # reconhecimento Nemotron opcional
 #   jarvis session open|status|stop <id> # sessão exata do agente
@@ -69,7 +69,7 @@ cmd_toggle_notify() {
     cmd_toggle
     local state
     state=$(cmd_status_short)
-    notify-send -t 1500 "Eros" "adesso $state" 2>/dev/null || true
+    notify-send -t 1500 "Er0s" "adesso $state" 2>/dev/null || true
 }
 
 cmd_status_short() {
@@ -85,16 +85,16 @@ cmd_status() {
         if [ -f "$WAKE_OFF" ]; then
             text="manual"
             alt="manual"
-            tooltip="Eros: attivo — solo scorciatoie (parola di attivazione spenta)\ndal $since"
+            tooltip="Er0s: attivo — solo scorciatoie (parola di attivazione spenta)\ndal $since"
         else
             text="on"
             alt="on"
-            tooltip="Eros: attivo\ndal $since"
+            tooltip="Er0s: attivo\ndal $since"
         fi
     elif [ -f "$MARKER" ]; then
         text="paused"
         alt="paused"
-        tooltip="Eros: in pausa (riunione rilevata)"
+        tooltip="Er0s: in pausa (riunione rilevata)"
     elif systemctl --user is-active --quiet "$RESUME_TIMER"; then
         text="paused"
         alt="paused"
@@ -103,18 +103,18 @@ cmd_status() {
         now=$(date +%s)
         left=$((target - now))
         if [ "$left" -gt 3600 ]; then
-            tooltip="Eros: in pausa\nriprende tra $((left/3600))h $(((left%3600)/60))min"
+            tooltip="Er0s: in pausa\nriprende tra $((left/3600))h $(((left%3600)/60))min"
         elif [ "$left" -gt 60 ]; then
-            tooltip="Eros: in pausa\nriprende tra $((left/60))min"
+            tooltip="Er0s: in pausa\nriprende tra $((left/60))min"
         elif [ "$left" -gt 0 ]; then
-            tooltip="Eros: in pausa\nriprende tra ${left}s"
+            tooltip="Er0s: in pausa\nriprende tra ${left}s"
         else
-            tooltip="Eros: in pausa"
+            tooltip="Er0s: in pausa"
         fi
     else
         text="off"
         alt="off"
-        tooltip="Eros: fermo"
+        tooltip="Er0s: fermo"
     fi
     printf '{"text":"%s","alt":"%s","class":"%s","tooltip":"%s"}\n' "$text" "$alt" "$alt" "$tooltip"
 }
@@ -122,7 +122,7 @@ cmd_status() {
 cmd_pause_notify() {
     local dur="${1:-30m}"
     cmd_pause "$dur"
-    notify-send -t 2000 "Eros" "in pausa per $dur" 2>/dev/null || true
+    notify-send -t 2000 "Er0s" "in pausa per $dur" 2>/dev/null || true
 }
 
 cmd_pause() {
@@ -144,7 +144,7 @@ cmd_pause() {
     if [ -n "$secs" ]; then
         echo $(( $(date +%s) + secs )) > "$RESUME_AT_FILE"
     fi
-    echo "Eros in pausa. Riprende tra $dur."
+    echo "Er0s in pausa. Riprende tra $dur."
 }
 
 cmd_pause_meeting() {
@@ -207,7 +207,7 @@ cmd_dictate() {
     if [ "$action" = start ] && [ -f "$rt/jarvis-dictating" ]; then return 0; fi
     if [ "$action" = stop ] || [ "$action" = cancel ]; then [ -f "$rt/jarvis-dictating" ] || return 0; fi
     if ! is_active; then
-        notify-send -t 2500 "Eros" "spento — accendi Eros per dettare (hey-er0s on)" 2>/dev/null || true
+        notify-send -t 2500 "Er0s" "spento — accendi Er0s per dettare (hey-er0s on)" 2>/dev/null || true
         return 1
     fi
     echo "$action" > "$rt/jarvis-dictate.cmd"
@@ -263,7 +263,7 @@ cmd_app() {
             exec python3 "$bindir/jarvis-panel.py" "$appdir"
         fi
     fi
-    launch_tui "Eros" python3 "$bindir/jarvis-app.py"
+    launch_tui "Er0s" python3 "$bindir/jarvis-app.py"
 }
 
 cmd_config() {
@@ -272,7 +272,7 @@ cmd_config() {
     local bindir
     bindir="$(dirname "$(readlink -f "$0")")"
     if [ $# -eq 0 ]; then
-        launch_tui "Eros — configurazione" python3 "$bindir/jarvis-config.py"
+        launch_tui "Er0s — configurazione" python3 "$bindir/jarvis-config.py"
         return
     fi
     exec python3 "$bindir/jarvis_config.py" "$@"

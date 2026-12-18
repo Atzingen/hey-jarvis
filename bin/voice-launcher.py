@@ -16,7 +16,7 @@ FOLLOWUP_SECONDS pra emendar a próxima fala sem repetir a wake word;
 o contexto das trocas anteriores vai junto pro modelo.
 
 Durante a fase busy (pensando/falando a resposta), falar por cima interrompe
-o Eros e a fala é capturada e encadeada na conversa (barge-in, com gate de
+o Er0s e a fala é capturada e encadeada na conversa (barge-in, com gate de
 energia pra ele não se auto-interromper ouvindo a própria voz na caixa).
 
 Uma janela persistente (alacritty float + jarvis-window.py) abre no wake e
@@ -62,7 +62,7 @@ import jarvis_conversation_routing
 import jarvis_agent_policy
 from jarvis_i18n import T
 
-# Tudo que é ajustável vem de ~/.config/jarvis/config.toml (UI: `jarvis config`);
+# Tudo que é ajustável vem de ~/.config/jarvis/config.toml (UI: `hey-er0s config`);
 # os defaults e a descrição de cada chave estão em jarvis_config.SETTINGS.
 CFG = jarvis_config.load()
 
@@ -237,7 +237,7 @@ APP_DIRS = ("/usr/share/applications", "~/.local/share/applications")
 
 
 def launch_detached(cmd: list[str], env: dict | None = None) -> None:
-    """Lança processo fora do cgroup do serviço (sobrevive a restart do Eros).
+    """Lança processo fora do cgroup do serviço (sobrevive a restart do Er0s).
 
     uwsm-app coloca o app num scope próprio em app-graphical.slice, como o
     launcher do Omarchy faz; fallback systemd-run --scope. O umask volta ao
@@ -515,7 +515,7 @@ def with_context(question: str, history: list[tuple[str, str]]) -> str:
     lines = []
     for q, a in history[-MAX_HISTORY_EXCHANGES:]:
         lines.append(f"Usuário: {q}")
-        lines.append(f"Eros: {a[:1200]}")
+        lines.append(f"Er0s: {a[:1200]}")
     if LANG == "en":
         lines = [l.replace("Usuário:", "User:", 1) for l in lines]
         return ("Ongoing voice conversation. Previous exchanges:\n" + "\n".join(lines)
@@ -560,7 +560,7 @@ def window_command() -> list[str]:
     """Host da janela conforme `window_style`: gráfica (quickshell, senão PySide6)
     com avatar e anel de voz, ou o viewer de terminal (alacritty)."""
     style = CFG.get("window_style", "auto")
-    terminal = ["alacritty", "--class", "TUI.float", "--title", "Eros", "-e", "python3", str(VIEWER_SCRIPT)]
+    terminal = ["alacritty", "--class", "TUI.float", "--title", "Er0s", "-e", "python3", str(VIEWER_SCRIPT)]
     if style == "terminal":
         return terminal
     qml = app_dir() / "qs" / "conversation.qml"
@@ -574,7 +574,7 @@ def window_command() -> list[str]:
     return terminal
 
 
-class ErosWindow:
+class Er0sWindow:
     """Janela persistente da conversa (alacritty float rodando jarvis-window.py).
 
     O launcher só escreve o estado em STATE_FILE; o viewer renderiza fase,
@@ -904,7 +904,7 @@ def ask_model(question: str, profile: jarvis_routing.ExecutionProfile | None = N
         cleanup()
         return (f"{cmd[0]} não encontrado no ambiente.", None)
     try:
-        # scope próprio (nomeado): um restart do Eros não mata um trabalho longo
+        # scope próprio (nomeado): um restart do Er0s não mata um trabalho longo
         # em voo, e cancelar para o scope inteiro (CLI + filhos).
         # stdin fechado: o codex fica esperando entrada se herdar um stdin aberto.
         # stdout/stderr são pipes: o launcher grava nos arquivos até o teto (pump).
@@ -1058,7 +1058,7 @@ def open_handoff_terminal(handoff: dict) -> None:
         f'echo "  {T(LANG, "handoff_close")}"; read -n 1 -s -r'
     )
     try:
-        launch_detached(["alacritty", "--class", "TUI.float", "--title", "Eros — rascunho",
+        launch_detached(["alacritty", "--class", "TUI.float", "--title", "Er0s — rascunho",
                          "-e", "bash", "-c", shell_cmd])
     except FileNotFoundError:
         print("   [rascunho: alacritty não encontrado]")
@@ -1099,7 +1099,7 @@ class BargeInListener:
     vazamento do TTS pro mic é calibrado nos primeiros frames de cada fala e
     depois só acompanha frames ABAIXO do gate (nunca aprende com a voz do
     usuário); a fala precisa superar TTS_BLEED_FACTOR vezes esse nível.
-    Evita o Eros se auto-interromper ouvindo a própria voz na caixa.
+    Evita o Er0s se auto-interromper ouvindo a própria voz na caixa.
 
     Assume consumo exclusivo do stream enquanto ativa — o loop principal
     não deve ler o mesmo stream em paralelo.
@@ -1209,8 +1209,8 @@ def tts(text: str, listener: "BargeInListener | None" = None, stop_when=None) ->
     de progresso quando a resposta chega)."""
     wav_path = private_tmp("jarvis-tts-", ".wav")
     wav = str(wav_path)
-    text = re.sub(r"(?i)\bhey[- ]?er0s\b", "hey Eros", text)
-    text = re.sub(r"(?i)\ber0s\b", "Eros", text)
+    text = re.sub(r"(?i)\bhey[- ]?er0s\b", "hey Er0s", text)
+    text = re.sub(r"(?i)\ber0s\b", "Er0s", text)
     try:
         if KOKORO:
             python = Path.home() / ".local/lib/kokoro-onnx-0.6.1/venv/bin/python"
@@ -1415,8 +1415,8 @@ def record_until_silence(
 
 def stt_terms() -> list[str]:
     """Vocabulário passado ao reconhecimento (hotwords/keywords): nomes que a
-    transcrição costuma errar — o próprio Eros, apps e os projetos."""
-    base = ["Eros", "hey Eros", "btop", "Hyprland", "Ghostty", "Alacritty", "Omarchy",
+    transcrição costuma errar — o próprio Er0s, apps e os projetos."""
+    base = ["Er0s", "hey Er0s", "btop", "Hyprland", "Ghostty", "Alacritty", "Omarchy",
             "Codex", "Claude", "Docker", "systemd", "Python", "GitHub"]
     try:
         return base + list_projects()
@@ -1435,7 +1435,7 @@ def run_conversation(stream, wake, stt, vad_model, args, initial_text: str = "")
     com "fim", tecla q/Esc na janela, comando terminal (sleep/open),
     transcrição vazia ou janela de follow-up expirada sem fala.
     """
-    window = ErosWindow()
+    window = Er0sWindow()
     window.open()
     try:
         narr_mode, narr_why = jarvis_narrate.resolve_mode(CFG)
@@ -1749,7 +1749,7 @@ def run_dictation(stream, stt, args, duck: bool = False, vad_model=None) -> None
     destination = jarvis_dictation_stream.LiveOutput(
         CFG["dictation_output"], jarvis_dictation_stream.active_window_id(), dry_run=args.test,
     ) if live else None
-    window = ErosWindow(enabled=CFG["dictation_window"])
+    window = Er0sWindow(enabled=CFG["dictation_window"])
     QUIT_FLAG.unlink(missing_ok=True)
     jarvis_dictate.POLISHING_FILE.unlink(missing_ok=True)
     jarvis_dictate.SKIP_POLISH_FILE.unlink(missing_ok=True)
@@ -2036,10 +2036,40 @@ def main() -> None:
     spoken = 'ehi er0s'
     print(f">> pronto — diga '{spoken}' (o atalho Ctrl+Shift+J) e fale depois da saudação\n")
 
+    def microphone_device():
+        forced = (os.environ.get("EROS_MICROPHONE") or CFG.get("microphone") or "").strip()
+        if forced:
+            return forced
+        try:
+            src = subprocess.run(["pactl", "get-default-source"], capture_output=True, text=True, timeout=3).stdout.strip()
+            if src and not src.endswith(".monitor"):
+                listing = subprocess.run(["pactl", "list", "sources"], capture_output=True, text=True, timeout=3).stdout
+                for block in listing.split("Source #"):
+                    if ("Name: " + src) in block:
+                        for line in block.splitlines():
+                            if line.strip().startswith("Description:"):
+                                desc = line.split("Description:", 1)[1].strip()
+                                if desc:
+                                    return desc
+        except Exception:
+            pass
+        for dev in sd.query_devices():
+            name = str(dev.get("name", "")).lower()
+            if dev.get("max_input_channels", 0) > 0 and not any(
+                word in name for word in ("monitor", "loopback", "kepler", "firefox", "gameaudio",
+                                          "speech-dispatcher", "hdmi", "default", "pulse", "pipewire", "jack", "alsa capture")
+            ):
+                return dev.get("name")
+        return None
+
+    mic_device = microphone_device()
+    print(f">> microfono: {mic_device or 'default'}")
+
     def open_stream() -> sd.InputStream:
-        st = sd.InputStream(
-            samplerate=SAMPLE_RATE, channels=1, dtype="int16", blocksize=CHUNK,
-        )
+        kwargs = {"samplerate": SAMPLE_RATE, "channels": 1, "dtype": "int16", "blocksize": CHUNK}
+        if mic_device:
+            kwargs["device"] = mic_device
+        st = sd.InputStream(**kwargs)
         st.start()
         return st
 
