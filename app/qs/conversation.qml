@@ -112,7 +112,7 @@ ShellRoot {
         themeRaw: themeFileView.text()
         onQuitRequested: root.quit()
         onSkipPolishRequested: root.skipPolish()
-        onOpenSessionRequested: function(sessionId) { Quickshell.execDetached(["jarvis", "session", "open", sessionId]) }
+        onOpenSessionRequested: function(sessionId) { Quickshell.execDetached(["hey-er0s", "session", "open", sessionId]) }
       }
     }
   }

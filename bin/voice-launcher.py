@@ -1495,11 +1495,10 @@ def run_conversation(stream, wake, stt, vad_model, args, initial_text: str = "")
                     if quit_requested():
                         consume_quit()
                         print("[conv] encerrada pela tecla na janela")
-                    elif followup:
-                        print("[conv] janela de follow-up expirou — conversa encerrada")
-                        chime(660, 440, ms=100, vol=0.12)
-                    else:
-                        tts(T(LANG, "not_heard"))
+                        return
+                    if followup:
+                        continue
+                    tts(T(LANG, "not_heard"))
                     return
 
                 window.update(phase="transcribing")
@@ -2122,7 +2121,7 @@ def main() -> None:
             ptt = PTT.is_set()
             if ptt:
                 PTT.clear()
-            if ptt or score > args.wake_threshold or heard_rest is not None:
+            if ptt or heard_rest is not None:
                 try:
                     phrase_wake.reset()
                     if ptt:
