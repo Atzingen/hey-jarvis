@@ -13,23 +13,24 @@ import "app/qs" as Shared
 // Texts follow the `language` key of ~/.config/jarvis/config.toml.
 BarWidget {
   id: root
-  moduleName: "atzingen.jarvis"
+  moduleName: "autcir.hey-er0s"
 
   property bool popupOpen: false
 
   readonly property bool isOn: poller.serviceState === "on" || poller.serviceState === "manual"
   readonly property bool isPaused: poller.serviceState === "paused"
   readonly property bool pt: poller.lang.indexOf("pt") === 0
+  readonly property bool it: poller.lang.indexOf("it") === 0
   readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "").replace(/\/$/, "")
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // Short state for the tooltip; the panel carries the full status line.
-  readonly property string stateWord: !poller.installed ? (pt ? "não instalado" : "not installed")
-    : poller.dictating ? (pt ? "gravando ditado" : "recording dictation")
-    : poller.serviceState === "manual" ? (pt ? "ativo, só atalhos" : "active, hotkeys only")
-    : isOn ? (pt ? "ativo" : "active")
-    : isPaused ? (pt ? "pausado" : "paused")
-    : (pt ? "desligado" : "off")
+  readonly property string stateWord: !poller.installed ? (it ? "non installato" : pt ? "não instalado" : "not installed")
+    : poller.dictating ? (it ? "sto dettando" : pt ? "gravando ditado" : "recording dictation")
+    : poller.serviceState === "manual" ? (it ? "attivo, solo scorciatoie" : pt ? "ativo, só atalhos" : "active, hotkeys only")
+    : isOn ? (it ? "attivo" : pt ? "ativo" : "active")
+    : isPaused ? (it ? "in pausa" : pt ? "pausado" : "paused")
+    : (it ? "spento" : pt ? "desligado" : "off")
 
   // Popout contract the bar expects on the widget root (requestPopout closes
   // the previous panel through close(); shell.summon/toggle route via

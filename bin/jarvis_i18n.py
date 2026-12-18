@@ -677,7 +677,7 @@ SETTING_TEXT_EN: dict[str, tuple[str, str]] = {
     "openai_api_key": ("OpenAI API key", "Used by the openai speech recognition. Empty = OPENAI_API_KEY environment variable."),
     "wake_word_enabled": (
         "Wake word listening",
-        "on = always listening for \"hey jarvis\"; off = mic closed while idle — only "
+        "on = always listening for \"ehi er0s\"; off = mic closed while idle — only "
         "push-to-talk (Ctrl+Shift+H) and dictation (Ctrl+Shift+K/L) activate. `jarvis wake` toggles it live.",
     ),
     "wake_word": ("Wake word", "openWakeWord model that wakes the assistant."),

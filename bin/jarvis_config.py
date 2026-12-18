@@ -76,7 +76,7 @@ SETTINGS: list[Setting] = [
             "Idioma em que o Eros fala e entende. Define também a voz padrão e o idioma do reconhecimento.",
             group="Geral", choices=jarvis_i18n.LANGUAGES),
     Setting("wake_word_enabled", True, "Escuta da palavra-chave",
-            "on = fica escutando \"hey jarvis\"; off = mic fechado quando ocioso — só o "
+            "on = fica escutando \"ehi er0s\"; off = mic fechado quando ocioso — só o "
             "push-to-talk (Ctrl+Shift+H) e o ditado (Ctrl+Shift+K/L) ativam. `jarvis wake` alterna na hora.",
             group="Escuta"),
     Setting("wake_word", "hey_jarvis", "Palavra-chave",

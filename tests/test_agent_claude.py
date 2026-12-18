@@ -45,7 +45,7 @@ class ClaudeAdapterTest(unittest.TestCase):
 
     def test_long_paste_wrapper_does_not_hide_the_request(self) -> None:
         # A follow-up with conversation context is long enough to be wrapped; without
-        # unwrapping, the turn got a random id and Jarvis waited until the 45 s handoff.
+        # unwrapping, the turn got a random id and Eros waited until the 45 s handoff.
         text = 'User request:\nConversation context (reference only):\n[{"user": "a\\nb"}]\n\nCurrent user request:\nOk.'
         wrapped = '\n\n<pasted_content id="931a">\n' + text + '\n</pasted_content id="931a">\n'
         self.assertEqual(claude.unwrap_paste(wrapped), text)

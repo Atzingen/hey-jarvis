@@ -37,7 +37,7 @@ class FakeModel:
 def _backend(model: FakeModel) -> jarvis_stt.LocalWhisper:
     stt = jarvis_stt.LocalWhisper.__new__(jarvis_stt.LocalWhisper)
     stt.model = model
-    stt.hotwords = "Jarvis, Docker"
+    stt.hotwords = "Eros, Docker"
     stt.language = "pt"
     return stt
 
@@ -48,13 +48,13 @@ class Transcribe(unittest.TestCase):
         self.assertEqual(_backend(model).transcribe(np.zeros(16000, np.float32)), "olá mundo")
         self.assertEqual(len(model.calls), 1)
         self.assertIs(model.calls[0]["condition_on_previous_text"], False)
-        self.assertEqual(model.calls[0]["hotwords"], "Jarvis, Docker")
+        self.assertEqual(model.calls[0]["hotwords"], "Eros, Docker")
 
     def test_retries_without_hotwords_on_prompt_overflow(self):
         for exc in (ValueError, RuntimeError):
             model = FakeModel(fail_with_hotwords=exc)
             self.assertEqual(_backend(model).transcribe(np.zeros(16000, np.float32)), "olá mundo")
-            self.assertEqual([c["hotwords"] for c in model.calls], ["Jarvis, Docker", None])
+            self.assertEqual([c["hotwords"] for c in model.calls], ["Eros, Docker", None])
 
 
 class FakeSocket:
@@ -192,13 +192,13 @@ class StreamingProtocolTest(unittest.TestCase):
     def test_live_model_sends_languages_and_no_legacy_language(self) -> None:
         sent = []
         socket = SimpleNamespace(send=lambda text: sent.append(json.loads(text)), close=lambda: None)
-        backend = jarvis_stt.OpenAIRealtime('test-key', language='pt', terms=['Jarvis'])
+        backend = jarvis_stt.OpenAIRealtime('test-key', language='pt', terms=['Eros'])
         with patch('websockets.sync.client.connect', return_value=socket):
             backend.connect()
         settings = sent[0]['session']['audio']['input']
         self.assertEqual(settings['transcription']['languages'], ['pt'])
         self.assertNotIn('language', settings['transcription'])
-        self.assertEqual(settings['transcription']['keywords'], ['Jarvis'])
+        self.assertEqual(settings['transcription']['keywords'], ['Eros'])
         self.assertIsNone(settings['turn_detection'])
 
     def test_nemotron_failure_transcribes_all_audio_locally(self) -> None:

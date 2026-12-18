@@ -119,7 +119,7 @@ class DictationFlowTest(unittest.TestCase):
             output.append((text, mode))
             return {'type': 'typed', 'paste': 'pasted', 'clipboard': 'clipboard'}[mode]
         with tempfile.TemporaryDirectory() as folder:
-            with (patch.object(vl, 'JarvisWindow', Window), patch.object(vl, 'chime'),
+            with (patch.object(vl, 'ErosWindow', Window), patch.object(vl, 'chime'),
                   patch.object(vl, 'QUIT_FLAG', Path(folder)/'quit'), patch.object(vl.time, 'sleep'),
                   patch.object(dictate, 'POLISHING_FILE', Path(folder)/'polishing'),
                   patch.object(dictate, 'SKIP_POLISH_FILE', Path(folder)/'skip'),
@@ -173,7 +173,7 @@ class DictationFlowTest(unittest.TestCase):
         session = SimpleNamespace(finish=lambda: "texto bruto", close=lambda: None)
         stt = SimpleNamespace(begin=lambda **kwargs: session)
         with tempfile.TemporaryDirectory() as folder:
-            with (patch.object(vl, "JarvisWindow", Window),
+            with (patch.object(vl, "ErosWindow", Window),
                   patch.object(vl, "QUIT_FLAG", Path(folder) / "quit"),
                   patch.object(dictate, "POLISHING_FILE", Path(folder) / "polishing", create=True),
                   patch.object(dictate, "SKIP_POLISH_FILE", Path(folder) / "skip", create=True),

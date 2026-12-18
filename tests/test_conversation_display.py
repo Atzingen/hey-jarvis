@@ -29,7 +29,7 @@ class ConversationDisplayTest(unittest.TestCase):
             'api_model': 'gpt-6-luna', 'api_effort': '', 'codex_model': 'gpt-6-astra',
             'agent_session_mode': 'legacy', 'window_enabled': True,
         }
-        window = vl.JarvisWindow(enabled=True)
+        window = vl.ErosWindow(enabled=True)
         observed: list[dict] = []
 
         def classify(request: object) -> RouteDecision:
@@ -47,7 +47,7 @@ class ConversationDisplayTest(unittest.TestCase):
             ]:
                 stack.enter_context(patch.object(vl, target, value))
             for target, kwargs in [
-                ('JarvisWindow', {'return_value': window}),
+                ('ErosWindow', {'return_value': window}),
                 ('launch_detached', {}), ('tts', {'return_value': False}), ('chime', {}),
                 ('flush_stream', {}), ('dictate_requested', {'return_value': False}),
                 ('record_until_silence', {'side_effect': [[0], [0]]}),
@@ -94,7 +94,7 @@ class ConversationDisplayTest(unittest.TestCase):
 
     def test_late_route_update_does_not_change_newer_response(self) -> None:
         with tempfile.TemporaryDirectory() as folder, patch.object(vl, 'STATE_FILE', Path(folder) / 'state.json'):
-            window = vl.JarvisWindow(enabled=True)
+            window = vl.ErosWindow(enabled=True)
             window.add_exchange('Primeira', 'Resposta anterior', 'codex gpt-6-astra')
             window.add_exchange('Segunda', 'Resposta nova', 'openai gpt-6-luna')
             window.update(detail='openai gpt-6-luna', routing_summary='Jev → API')

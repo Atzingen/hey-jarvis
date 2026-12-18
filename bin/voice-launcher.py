@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-voice-launcher: 'hey jarvis' + fala -> o modelo decide -> ação/resposta.
+voice-launcher: 'ehi er0s' + fala -> o modelo decide -> ação/resposta.
 
 Não há palavras-chave: tudo que você diz vai pro modelo, que entende a
 intenção e responde falando e/ou acionando marcadores que o launcher executa
@@ -168,7 +168,7 @@ QUICK_PROVIDER = CFG["quick_provider"]
 # Single worker: no máximo uma pergunta em voo por vez.
 claude_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="claude")
 
-# Interrupção por hotword: durante TTS/espera do modelo, se "hey jarvis"
+# Interrupção por hotword: durante TTS/espera do modelo, se "ehi er0s"
 # dispara de novo, cancelamos o que está rolando. Threshold elevado em relação
 # ao wake normal pra reduzir falso-positivo do próprio TTS vazando pro mic.
 INTERRUPT_THRESHOLD_BOOST = CFG["interrupt_threshold_boost"]
@@ -1420,7 +1420,7 @@ def stt_terms() -> list[str]:
 
 # --- conversa --------------------------------------------------------
 
-def run_conversation(stream, wake, stt, vad_model, args) -> None:
+def run_conversation(stream, wake, stt, vad_model, args, initial_text: str = "") -> None:
     """Do prompt inicial até o fim da conversa.
 
     A janela persistente abre no início e acompanha tudo. Cada resposta
@@ -1432,9 +1432,6 @@ def run_conversation(stream, wake, stt, vad_model, args) -> None:
     window = ErosWindow()
     window.open()
     try:
-        tts(GREETING)
-        flush_stream(stream)
-
         narr_mode, narr_why = jarvis_narrate.resolve_mode(CFG)
         print(f"[narr] modo={narr_mode} ({narr_why})")
         if narr_mode == "local":
@@ -1446,53 +1443,65 @@ def run_conversation(stream, wake, stt, vad_model, args) -> None:
         followup = False
         pending_audio: np.ndarray | None = None  # fala capturada por barge-in
         pending_chunks: list[np.ndarray] = []     # a mesma fala, em chunks int16 (pro stt)
+        pending_text = initial_text.strip() or None
+        if pending_text:
+            tts(T(LANG, "yes_sir"))
+        else:
+            tts(GREETING)
+        flush_stream(stream)
 
         while True:
             if pending_audio is None and speak_late_answers():
                 flush_stream(stream)
-            # sessão de reconhecimento por fala: abre já (a conexão da API fica
-            # pronta enquanto você começa a falar); o texto provisório vai pra janela
-            session = stt.begin(on_partial=lambda t: window.update(partial=t))
-
-            if pending_audio is not None:
-                # barge-in: a fala já foi capturada inteira pelo listener + record
-                audio = pending_audio
-                pending_audio = None
-                for c in pending_chunks:
-                    session.feed(c)
+            if pending_text is not None:
+                text = pending_text
+                pending_text = None
+                window.update(phase="thinking", partial="")
+                session = None
             else:
-                wait = FOLLOWUP_SECONDS if followup else FIRST_SPEECH_WAIT_SECONDS
-                window.update(phase="followup" if followup else "listening",
-                              deadline=time.time() + wait, partial="")
-                print(f"[rec]  aguardando fala (janela {wait:.0f}s, fim após {END_SILENCE_SECONDS}s de silêncio)...")
-                audio = record_until_silence(
-                    stream, vad_model, wait_seconds=wait,
-                    on_speech_start=lambda: window.update(phase="recording"),
-                    abort_check=lambda: quit_requested() or dictate_requested(),
-                    on_chunk=session.feed,
-                )
+                # sessão de reconhecimento por fala: abre já (a conexão da API fica
+                # pronta enquanto você começa a falar); o texto provisório vai pra janela
+                session = stt.begin(on_partial=lambda t: window.update(partial=t))
 
-            if audio is None:
-                session.close()
-                if dictate_requested():
-                    print("[conv] cedendo o microfone pro ditado")
-                    return
-                if quit_requested():
-                    consume_quit()
-                    print("[conv] encerrada pela tecla na janela")
-                elif followup:
-                    print("[conv] janela de follow-up expirou — conversa encerrada")
-                    chime(660, 440, ms=100, vol=0.12)
+                if pending_audio is not None:
+                    # barge-in: a fala já foi capturada inteira pelo listener + record
+                    audio = pending_audio
+                    pending_audio = None
+                    for c in pending_chunks:
+                        session.feed(c)
                 else:
-                    tts(T(LANG, "not_heard"))
-                return
+                    wait = FOLLOWUP_SECONDS if followup else FIRST_SPEECH_WAIT_SECONDS
+                    window.update(phase="followup" if followup else "listening",
+                                  deadline=time.time() + wait, partial="")
+                    print(f"[rec]  aguardando fala (janela {wait:.0f}s, fim após {END_SILENCE_SECONDS}s de silêncio)...")
+                    audio = record_until_silence(
+                        stream, vad_model, wait_seconds=wait,
+                        on_speech_start=lambda: window.update(phase="recording"),
+                        abort_check=lambda: quit_requested() or dictate_requested(),
+                        on_chunk=session.feed,
+                    )
 
-            window.update(phase="transcribing")
-            print(f"[stt]  transcrevendo {len(audio)/SAMPLE_RATE:.1f}s de fala...")
-            t0 = time.time()
-            text = session.finish()
-            window.update(partial="")
-            print(f"[stt]  {_txt(text)} ({time.time()-t0:.1f}s)")
+                if audio is None:
+                    session.close()
+                    if dictate_requested():
+                        print("[conv] cedendo o microfone pro ditado")
+                        return
+                    if quit_requested():
+                        consume_quit()
+                        print("[conv] encerrada pela tecla na janela")
+                    elif followup:
+                        print("[conv] janela de follow-up expirou — conversa encerrada")
+                        chime(660, 440, ms=100, vol=0.12)
+                    else:
+                        tts(T(LANG, "not_heard"))
+                    return
+
+                window.update(phase="transcribing")
+                print(f"[stt]  transcrevendo {len(audio)/SAMPLE_RATE:.1f}s de fala...")
+                t0 = time.time()
+                text = session.finish()
+                window.update(partial="")
+                print(f"[stt]  {_txt(text)} ({time.time()-t0:.1f}s)")
 
             kind, payload = parse_command(text)
             print(f"[cmd]  {kind}")
@@ -1870,6 +1879,82 @@ def run_dictation(stream, stt, args, duck: bool = False, vad_model=None) -> None
     window.close()
 
 
+
+# --- Italian wake phrase «ehi er0s» on local Whisper ---
+_WAKE_NAMES = {"eros", "er0s", "ero", "heros", "liros", "ieros", "eyeros", "eyros", "zeros"}
+_WAKE_GREET = {"ehi", "hey", "hei", "ehy", "ey", "ei", "ciao", "ok"}
+
+
+def _norm_wake(word: str) -> str:
+    word = word.lower()
+    for a, b in (("à", "a"), ("è", "e"), ("é", "e"), ("ì", "i"), ("ò", "o"), ("ù", "u"), ("0", "o")):
+        word = word.replace(a, b)
+    return "".join(ch for ch in word if ch.isalnum())
+
+
+def _is_wake_name(norm: str) -> bool:
+    if norm in _WAKE_NAMES:
+        return True
+    return 3 <= len(norm) <= 6 and (norm.endswith("ros") or norm.endswith("ero") or norm.startswith("eros"))
+
+
+def match_wake_phrase(text: str):
+    """Return the request after «ehi er0s» ('' when alone), or None when not a wake phrase."""
+    words = []
+    for token in text.split():
+        norm = _norm_wake(token)
+        if norm:
+            words.append((norm, token))
+        if len(words) == 2:
+            break
+    if not words:
+        return None
+    if _is_wake_name(words[0][0]):
+        idx = text.lower().find(words[0][1].lower())
+        return text[idx + len(words[0][1]):].lstrip(" ,.:;-").strip()
+    if len(words) > 1 and words[0][0] in _WAKE_GREET and _is_wake_name(words[1][0]):
+        idx = text.lower().find(words[1][1].lower())
+        return text[idx + len(words[1][1]):].lstrip(" ,.:;-").strip()
+    return None
+
+
+class PhraseWake:
+    """VAD by RMS on 80 ms chunks; collects one phrase and hands it to Whisper."""
+
+    def __init__(self, rms_threshold: float = 0.014, silence_chunks: int = 12, max_chunks: int = 90):
+        self.threshold = rms_threshold
+        self.silence_chunks = silence_chunks
+        self.max_chunks = max_chunks
+        self.started = False
+        self.silent = 0
+        self.buf: list[np.ndarray] = []
+
+    def reset(self) -> None:
+        self.started = False
+        self.silent = 0
+        self.buf = []
+
+    def feed(self, chunk_i16: np.ndarray):
+        f = chunk_i16.astype(np.float32) / 32768.0
+        rms = float(np.sqrt(np.mean(f * f))) if len(f) else 0.0
+        speech = rms >= self.threshold
+        if not self.started:
+            if not speech:
+                return None
+            self.started = True
+            self.silent = 0
+            self.buf = [chunk_i16.copy()]
+        else:
+            self.buf.append(chunk_i16.copy())
+            self.silent = 0 if speech else self.silent + 1
+        if self.started and (self.silent >= self.silence_chunks or len(self.buf) >= self.max_chunks):
+            audio = np.concatenate(self.buf).astype(np.float32) / 32768.0
+            self.reset()
+            if len(audio) >= int(SAMPLE_RATE * 0.15):
+                return audio
+        return None
+
+
 # --- push-to-talk ----------------------------------------------------
 # SIGUSR1 dispara a escuta como se a wake word tivesse sido detectada
 # O CLI `jarvis talk` deixa um pedido consumido quando o serviço está pronto.
@@ -1906,8 +1991,9 @@ def main() -> None:
     print(f">> config: {jarvis_config.CONFIG_FILE} "
           f"({'existe' if jarvis_config.CONFIG_FILE.exists() else 'ausente — defaults'})")
     print(f">> idioma: {LANG} | voz: {VOICE_NAME}")
-    print(f">> carregando wake word ({WAKE_WORD})...")
+    print('>> carregando wake word (ehi er0s / ehi_er0s)...')
     wake = WakeModel(wakeword_models=[WAKE_WORD], inference_framework="onnx")
+    phrase_wake = PhraseWake()
 
     print(">> carregando reconhecimento de fala...")
     stt = jarvis_stt.build_transcriber(CFG, terms=stt_terms(), language=jarvis_i18n.STT_LANG[LANG])
@@ -1942,8 +2028,8 @@ def main() -> None:
         WAKE_OFF_FILE.unlink(missing_ok=True)
     else:
         WAKE_OFF_FILE.touch()
-    spoken = WAKE_WORD.replace("_", " ")
-    print(f">> pronto — diga '{spoken}' (ou o atalho push-to-talk) e fale depois da saudação\n")
+    spoken = 'ehi er0s'
+    print(f">> pronto — diga '{spoken}' (o atalho Ctrl+Shift+J) e fale depois da saudação\n")
 
     def open_stream() -> sd.InputStream:
         st = sd.InputStream(
@@ -1974,6 +2060,7 @@ def main() -> None:
                 print("[wake] escuta da wake word DESLIGADA — mic fechado; push-to-talk e ditado seguem ativos"
                       if wake_off else "[wake] escuta da wake word religada")
             score = 0.0
+            heard_rest = None
             try:
                 if wake_off:
                     # fecha o stream de verdade: o node de captura some do
@@ -1994,6 +2081,17 @@ def main() -> None:
                     chunk = data.flatten()
                     pred = wake.predict(chunk)
                     score = max(pred.values()) if pred else 0.0
+                    if score <= args.wake_threshold and not (PTT.is_set() or DICT.is_set()):
+                        phrase = phrase_wake.feed(chunk)
+                        if phrase is not None:
+                            try:
+                                heard_text = stt.transcribe(phrase)
+                                rest = match_wake_phrase(heard_text)
+                                if rest is not None:
+                                    print(f"[wake] ehi er0s detectado (frase: {_txt(heard_text)})")
+                                    heard_rest = rest
+                            except Exception as e:
+                                print(f"[wake] frase erro: {e}")
             except Exception as e:
                 print(f"[loop erro na leitura/wake: {e}] — sleep 1s e tenta de novo")
                 time.sleep(1)
@@ -2018,13 +2116,16 @@ def main() -> None:
             ptt = PTT.is_set()
             if ptt:
                 PTT.clear()
-            if ptt or score > args.wake_threshold:
+            if ptt or score > args.wake_threshold or heard_rest is not None:
                 try:
+                    phrase_wake.reset()
                     if ptt:
                         print("[wake] push-to-talk (atalho)")
+                    elif heard_rest is not None:
+                        print("[wake] ehi er0s (frase italiana)")
                     else:
-                        print(f"[wake] hey_jarvis detectado (score={score:.2f})")
-                    run_conversation(stream, wake, stt, vad_model, args)
+                        print(f"[wake] wake word detectada (score={score:.2f})")
+                    run_conversation(stream, wake, stt, vad_model, args, initial_text=heard_rest or "")
 
                 except Exception as e:
                     print(f"[wake handler erro: {type(e).__name__}: {e}]")

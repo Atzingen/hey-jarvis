@@ -65,13 +65,13 @@ class VocabularyTest(unittest.TestCase):
 
     def test_blank_vocabulary_preserves_existing_terms(self) -> None:
         session = self.connect('openai', '')
-        self.assertEqual(session['audio']['input']['transcription']['keywords'], ['Jarvis', 'Docker'])
+        self.assertEqual(session['audio']['input']['transcription']['keywords'], ['Eros', 'Docker'])
 
     def test_custom_terms_are_capped_after_deduplication(self) -> None:
-        session = self.connect('nemotron', 'Jarvis\njarvis\n' + '\n'.join(f'term-{i}' for i in range(120)))
+        session = self.connect('nemotron', 'Eros\njarvis\n' + '\n'.join(f'term-{i}' for i in range(120)))
         phrases = session.get('speech_contexts', [{}])[0].get('phrases', [])
         self.assertEqual(len(phrases), 100)
-        self.assertEqual(phrases[:2], ['Jarvis', 'term-0'])
+        self.assertEqual(phrases[:2], ['Eros', 'term-0'])
         self.assertEqual(phrases[-1], 'term-98')
 
     def test_legacy_model_keeps_streaming_without_unsupported_boosting(self) -> None:
@@ -92,6 +92,6 @@ class VocabularyTest(unittest.TestCase):
                'stt_vocabulary': vocabulary, **settings}
         with (patch('jarvis_nemotron.NemotronServer', return_value=server),
               patch('websockets.sync.client.connect', return_value=socket)):
-            backend = jarvis_stt.build_transcriber(cfg, ['Jarvis', 'Docker'], language='pt')
+            backend = jarvis_stt.build_transcriber(cfg, ['Eros', 'Docker'], language='pt')
             backend.connect()
         return socket.sent[0]['session']
