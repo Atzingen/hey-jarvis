@@ -2036,39 +2036,36 @@ def main() -> None:
     spoken = 'ehi er0s'
     print(f">> pronto — diga '{spoken}' (o atalho Ctrl+Shift+J) e fale depois da saudação\n")
 
-    def microphone_device():
+    def microphone_source():
         forced = (os.environ.get("EROS_MICROPHONE") or CFG.get("microphone") or "").strip()
         if forced:
             return forced
         try:
-            src = subprocess.run(["pactl", "get-default-source"], capture_output=True, text=True, timeout=3).stdout.strip()
-            if src and not src.endswith(".monitor"):
-                listing = subprocess.run(["pactl", "list", "sources"], capture_output=True, text=True, timeout=3).stdout
-                for block in listing.split("Source #"):
-                    if ("Name: " + src) in block:
-                        for line in block.splitlines():
-                            if line.strip().startswith("Description:"):
-                                desc = line.split("Description:", 1)[1].strip()
-                                if desc:
-                                    return desc
+            out = subprocess.run(["pactl", "list", "short", "sources"], capture_output=True, text=True, timeout=3).stdout
+            candidates = []
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 2:
+                    candidates.append(parts[1])
+            default = subprocess.run(["pactl", "get-default-source"], capture_output=True, text=True, timeout=3).stdout.strip()
+            if default and not default.endswith(".monitor"):
+                return default
+            for name in candidates:
+                if not name.endswith(".monitor") and "loopback" not in name.lower():
+                    return name
         except Exception:
             pass
-        for dev in sd.query_devices():
-            name = str(dev.get("name", "")).lower()
-            if dev.get("max_input_channels", 0) > 0 and not any(
-                word in name for word in ("monitor", "loopback", "kepler", "firefox", "gameaudio",
-                                          "speech-dispatcher", "hdmi", "default", "pulse", "pipewire", "jack", "alsa capture")
-            ):
-                return dev.get("name")
         return None
 
-    mic_device = microphone_device()
-    print(f">> microfono: {mic_device or 'default'}")
+    mic_source = microphone_source()
+    if mic_source:
+        os.environ["PULSE_SOURCE"] = mic_source
+    print(f">> microfono: solo {mic_source or 'default'}")
 
     def open_stream() -> sd.InputStream:
         kwargs = {"samplerate": SAMPLE_RATE, "channels": 1, "dtype": "int16", "blocksize": CHUNK}
-        if mic_device:
-            kwargs["device"] = mic_device
+        if shutil.which("pactl"):
+            kwargs["device"] = "pulse"
         st = sd.InputStream(**kwargs)
         st.start()
         return st
