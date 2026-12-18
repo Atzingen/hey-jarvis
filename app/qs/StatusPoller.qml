@@ -42,8 +42,8 @@ Item {
   Process {
     id: probeProc
     command: ["bash", "-c",
-      "command -v jarvis >/dev/null || { echo missing; exit 0; }; echo installed; " +
-      "for k in language stt_provider quick_provider routing_mode system_access; do printf '%s=%s\\n' \"$k\" \"$(jarvis config get \"$k\" 2>/dev/null)\"; done"]
+      "command -v hey-er0s >/dev/null || { echo missing; exit 0; }; echo installed; " +
+      "for k in language stt_provider quick_provider routing_mode system_access; do printf '%s=%s\\n' \"$k\" \"$(hey-er0s config get \"$k\" 2>/dev/null)\"; done"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -65,7 +65,7 @@ Item {
   // (the runtime marker jarvis_dictate.py keeps while the mic is open).
   Process {
     id: statusProc
-    command: ["bash", "-c", "jarvis status 2>/dev/null; test -f \"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/jarvis-dictating\" && echo DICTATING"]
+    command: ["bash", "-c", "hey-er0s status 2>/dev/null; test -f \"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/jarvis-dictating\" && echo DICTATING"]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: poller.applyStatus(text) }
   }
 

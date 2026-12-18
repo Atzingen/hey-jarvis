@@ -244,6 +244,9 @@ launch_tui() {
 }
 
 cmd_app() {
+    if [ -x "$HOME/.local/bin/hey-er0s-ui" ]; then
+        exec "$HOME/.local/bin/hey-er0s-ui" "$@"
+    fi
     # a MESMA interface do popup da bar, como janela própria:
     #   1. quickshell (Omarchy/Arch) roda o QML direto;
     #   2. PySide6 (Ubuntu etc.) roda o mesmo QML via Qt;

@@ -43,13 +43,13 @@ Item {
   function toggleService() {
     pendingService = isOn ? "off" : "on"
     pendingTimer.restart()
-    run("jarvis toggle-notify", false)
+    run("hey-er0s toggle-notify", false)
   }
   function toggleWake() {
     if (!isOn) return
     pendingWake = wakeOn ? "off" : "on"
     pendingTimer.restart()
-    run("jarvis wake toggle", false)
+    run("hey-er0s wake toggle", false)
   }
 
   // --- palette ------------------------------------------------------------
@@ -656,7 +656,7 @@ Item {
           accent: panel.dictating ? Commons.Color.urgent : panel.dictColor
           fontFamily: panel.fontFamily
           fontSize: Style.font.bodySmall
-          onClicked: if (panel.isOn) panel.run("jarvis dictate toggle", false)
+          onClicked: if (panel.isOn) panel.run("hey-er0s dictate toggle", false)
         }
       }
 
@@ -674,8 +674,8 @@ Item {
         KeyRow { width: parent.width; key: "Ctrl+Shift+L"; action: panel.str.keyDictPtt; tint: panel.dictColor }
         KeyRow { width: parent.width; key: panel.str.keyClick; action: panel.str.keyClickAction; tint: Qt.darker(panel.fg, 1.3) }
         KeyRow { width: parent.width; key: panel.str.keyRight; action: panel.str.keyRightAction; tint: Qt.darker(panel.fg, 1.3) }
-        KeyRow { width: parent.width; key: "jarvis wake"; action: panel.str.keyWake; tint: Qt.darker(panel.fg, 1.3) }
-        KeyRow { width: parent.width; key: "jarvis config"; action: panel.str.keyConfig; tint: Qt.darker(panel.fg, 1.3) }
+        KeyRow { width: parent.width; key: "hey-er0s wake"; action: panel.str.keyWake; tint: Qt.darker(panel.fg, 1.3) }
+        KeyRow { width: parent.width; key: "hey-er0s config"; action: panel.str.keyConfig; tint: Qt.darker(panel.fg, 1.3) }
       }
     }
 
@@ -702,7 +702,7 @@ Item {
           visible: panel.isOn
           hoverColor: panel.pausedColor
           tooltipText: panel.str.tipPause
-          onClicked: panel.run("jarvis pause 30m", true)
+          onClicked: panel.run("hey-er0s pause 30m", true)
         }
         FooterAction {
           iconText: panel.dictating ? "󰓛" : "󰍬"
@@ -710,18 +710,18 @@ Item {
           opacity: enabled ? 1.0 : 0.4
           hoverColor: panel.dictating ? Commons.Color.urgent : panel.dictColor
           tooltipText: panel.dictating ? panel.str.tipDictateStop : panel.str.tipDictate
-          onClicked: if (panel.isOn) panel.run("jarvis dictate toggle", false)
+          onClicked: if (panel.isOn) panel.run("hey-er0s dictate toggle", false)
         }
         FooterAction {
           iconText: "󰈙"
           tooltipText: panel.str.tipLogs
-          onClicked: panel.run("xdg-terminal-exec jarvis log", true)
+          onClicked: panel.run("xdg-terminal-exec hey-er0s log", true)
         }
         FooterAction {
           iconText: "󰒓"
           hoverColor: panel.keysColor
           tooltipText: panel.str.tipConfig
-          onClicked: panel.run("jarvis config", true)
+          onClicked: panel.run("hey-er0s config", true)
         }
       }
 

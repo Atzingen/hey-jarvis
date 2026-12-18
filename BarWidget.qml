@@ -66,8 +66,8 @@ BarWidget {
 
     onPressed: function(b) {
       if (!root.bar) return
-      if (b === Qt.RightButton) { if (poller.installed) root.run("jarvis pause 30m && notify-send -t 1500 Eros 'paused 30 min'") }
-      else if (b === Qt.MiddleButton) { if (poller.installed) root.run("jarvis dictate toggle") }
+      if (b === Qt.RightButton) { if (poller.installed) root.run("hey-er0s pause 30m && notify-send -t 1500 Eros 'paused 30 min'") }
+      else if (b === Qt.MiddleButton) { if (poller.installed) root.run("hey-er0s dictate toggle") }
       else root.togglePanel()
     }
   }
