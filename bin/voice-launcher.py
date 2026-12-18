@@ -1008,6 +1008,12 @@ def ask_model(question: str, profile: jarvis_routing.ExecutionProfile | None = N
                 finish_scope(unit)  # nada fica rodando depois da resposta
                 if out:
                     return (out, None)
+                fallback = str(CFG.get("opencode_fallback_model", "")).strip()
+                if profile.provider == "opencode" and fallback and profile.model != fallback:
+                    print(f"[ans]  {profile.model} non risponde, provo {fallback}")
+                    alt = jarvis_routing.ExecutionProfile(profile.name, profile.transport, profile.provider,
+                                                           fallback, profile.effort, profile.system_access, profile.fast)
+                    return ask_model(question, alt, cancel, on_status, spoken_question, on_event)
                 return (f"Sem resposta. {emsg}" if emsg else "Sem resposta.", None)
             if cancel is not None and cancel.is_set():
                 stop_scope(unit, proc)
