@@ -51,6 +51,7 @@ class Bridge(QObject):
         self._lang = "en"
         self._config: dict[str, str] = {}
         self._history: list[dict[str, str]] = []
+        self._mcp_tools: list[dict] = []
         self._last_probe = 0.0
 
     def _jarvis(self, *args: str) -> str:
@@ -88,6 +89,11 @@ class Bridge(QObject):
             self._config = {k: self._jarvis("config", "get", k).strip() for k in CONFIG_KEYS}
             if self._config.get("language"):
                 self._lang = self._config["language"]
+            try:
+                parsed = json.loads(self._jarvis("mcp", "json") or "[]")
+                self._mcp_tools = parsed if isinstance(parsed, list) else []
+            except (json.JSONDecodeError, ValueError):
+                self._mcp_tools = []
         self.changed.emit()
 
     @Slot(str)
@@ -103,6 +109,7 @@ class Bridge(QObject):
     lang = Property(str, lambda self: self._lang, notify=changed)
     config = Property("QVariant", lambda self: self._config, notify=changed)
     history = Property("QVariant", lambda self: self._history, notify=changed)
+    mcpTools = Property("QVariant", lambda self: self._mcp_tools, notify=changed)
 
 
 def main() -> int:

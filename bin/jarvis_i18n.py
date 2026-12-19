@@ -514,6 +514,50 @@ SYSTEM_PROMPT = {
     ),
 }
 
+MCP_TOOLS_NOTES = {
+    "it": (
+        "\n\nSTRUMENTI MCP. Quando usi OpenCode hai server MCP attivi tramite lo "
+        "strumento `execute`: tools.obscura (browser: naviga, leggi pagine, click, "
+        "form, screenshot, PDF), tools.exa (ricerca web), tools.fetch (pagina in "
+        "Markdown), tools.filesystem (file di ~/.cache/hey-er0s-research e "
+        "Projects/hey-er0s), tools.git (repo hey-er0s), tools.memory (memoria "
+        "persistente), tools.gsc (Search Console: proprietà, rendimento, ispezione "
+        "URL, sitemap), tools.seo (audit SEO), tools.bing-webmaster (Bing "
+        "Webmaster), tools.stitch (design). Usali quando esistono invece di comandi "
+        "shell: chiama lo strumento `execute` con codice JavaScript, ad esempio "
+        "return tools[\"gsc\"].list_properties(). Se ti chiedono cosa sai fare, "
+        "rispondi che puoi navigare, cercare, leggere file, usare git e consultare "
+        "Search Console."
+    ),
+    "pt-BR": (
+        "\n\nFERRAMENTAS MCP. Quando usa OpenCode, tem servidores MCP ativos através "
+        "da ferramenta `execute`: tools.obscura (navegador: navega, lê páginas, clique, "
+        "formulário, screenshot, PDF), tools.exa (busca web), tools.fetch (página em "
+        "Markdown), tools.filesystem (arquivos de ~/.cache/hey-er0s-research e "
+        "Projects/hey-er0s), tools.git (repo hey-er0s), tools.memory (memória "
+        "persistente), tools.gsc (Search Console: propriedades, desempenho, "
+        "inspeção de URL, sitemap), tools.seo (auditoria SEO), tools.bing-webmaster "
+        "(Bing Webmaster), tools.stitch (design). Use quando existirem em vez de "
+        "comandos shell: chame a ferramenta `execute` com código JavaScript, por "
+        "exemplo return tools[\"gsc\"].list_properties(). Se perguntarem o que você "
+        "sabe fazer, responda que pode navegar, buscar, ler arquivos, usar git e "
+        "consultar o Search Console."
+    ),
+    "en": (
+        "\n\nMCP TOOLS. When using OpenCode you have active MCP servers through the "
+        "`execute` tool: tools.obscura (browser: navigate, read pages, click, forms, "
+        "screenshots, PDF), tools.exa (web search), tools.fetch (page in Markdown), "
+        "tools.filesystem (files in ~/.cache/hey-er0s-research and "
+        "Projects/hey-er0s), tools.git (hey-er0s repo), tools.memory (persistent "
+        "memory), tools.gsc (Search Console: properties, performance, URL "
+        "inspection, sitemaps), tools.seo (SEO audit), tools.bing-webmaster (Bing "
+        "Webmaster), tools.stitch (design). Use them instead of shell commands when "
+        "they exist: call the `execute` tool with JavaScript code, e.g. "
+        "return tools[\"gsc\"].list_properties(). If asked what you can do, say you "
+        "can navigate, search, read files, use git and query Search Console."
+    ),
+}
+
 ACTIONS_PROTOCOL = {
     "it": (
         "\n\nAZIONI. Sei tu a decidere l'intento dell'utente; alcune azioni sono eseguite "

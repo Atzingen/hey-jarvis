@@ -15,6 +15,7 @@ Item {
   property string lang: "en"
   property var config: ({})
   property var history: []              // últimas trocas da conversa (q/a)
+  property var mcpTools: []             // servidores MCP (hey-er0s mcp json)
 
   readonly property bool fastPoll: popupOpen || dictating || serviceState === "on" || serviceState === "manual"
 
@@ -52,7 +53,8 @@ Item {
     command: ["bash", "-c",
       "command -v hey-er0s >/dev/null || { echo missing; exit 0; }; echo installed; " +
       "for k in language stt_provider quick_provider routing_mode system_access; do printf '%s=%s\\n' \"$k\" \"$(hey-er0s config get \"$k\" 2>/dev/null)\"; done; " +
-      "echo '#history'; hey-er0s history 2 2>/dev/null || true"]
+      "echo '#history'; hey-er0s history 2 2>/dev/null || true; " +
+      "echo '#mcp'; hey-er0s mcp json 2>/dev/null || echo '[]'"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -61,11 +63,20 @@ Item {
         if (!poller.installed) return
         var cfg = {}
         var hist = []
-        var inHistory = false
+        var mcp = []
+        var mode = ""
         for (var i = 1; i < lines.length; i++) {
-          if (lines[i] === "#history") { inHistory = true; continue }
-          if (inHistory) {
+          if (lines[i] === "#history") { mode = "history"; continue }
+          if (lines[i] === "#mcp") { mode = "mcp"; continue }
+          if (mode === "history") {
             try { hist.push(JSON.parse(lines[i])) } catch (e) {}
+            continue
+          }
+          if (mode === "mcp") {
+            try {
+              var parsed = JSON.parse(lines[i])
+              if (Array.isArray(parsed)) mcp = parsed
+            } catch (e) {}
             continue
           }
           var eq = lines[i].indexOf("=")
@@ -73,6 +84,7 @@ Item {
         }
         poller.config = cfg
         poller.history = hist
+        poller.mcpTools = mcp
         if (cfg.language) poller.lang = cfg.language
       }
     }

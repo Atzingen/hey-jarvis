@@ -26,6 +26,7 @@ Window {
     lang: bridge.lang
     config: bridge.config
     history: bridge.history
+    mcpTools: bridge.mcpTools
     onRunRequested: function(cmd, close) {
       bridge.run(cmd)
     }

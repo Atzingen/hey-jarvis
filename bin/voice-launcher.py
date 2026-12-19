@@ -471,6 +471,8 @@ def action_protocol(access: str, provider: str) -> str:
         text += jarvis_i18n.ACCESS_NOTES[LANG]["off"]
     if NARRATION_MODE == "self":
         text += jarvis_i18n.SELF_NARRATION_NOTES[LANG]
+    if provider == "opencode" and access != "off":
+        text += jarvis_i18n.MCP_TOOLS_NOTES[LANG]
     return text
 
 

@@ -120,4 +120,25 @@ TestCase {
     panel.history = []
     compare(panel.hasHistory, false)
   }
+
+  function test_mcp_tools_toggle_emits_command() {
+    compare(panel.mcpTools.length, 0)
+    compare(findChild(panel, "mcpCard").visible, false)
+    panel.mcpTools = [
+      { name: "gsc", title: "Google Search Console", category: "seo", active: true,
+        desc_it: "Search Console", examples_it: "list_properties" },
+      { name: "fetch", title: "Fetch", category: "web", active: false,
+        desc_it: "Pagina web in Markdown", examples_it: "fetch" }
+    ]
+    wait(30)
+    compare(panel.mcpActiveCount, 1)
+    compare(findChild(panel, "mcpCard").visible, true)
+    var toggle = findChild(panel, "mcpToggle-fetch")
+    verify(toggle !== null)
+    init()
+    toggle.toggled()
+    compare(rec.cmd, "hey-er0s mcp toggle fetch")
+    compare(rec.close, false)
+    panel.mcpTools = []
+  }
 }

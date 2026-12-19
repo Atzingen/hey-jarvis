@@ -105,6 +105,7 @@ BarWidget {
       lang: poller.lang
       config: poller.config
       history: poller.history
+      mcpTools: poller.mcpTools
       pluginDir: root.pluginDir
       fontFamily: root.fontFamily
       onRunRequested: function(cmd, close) { root.run(cmd, close) }

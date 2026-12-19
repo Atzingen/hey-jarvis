@@ -18,6 +18,7 @@ Item {
   property string lang: "en"
   property var config: ({})             // language, stt_provider, quick_provider, routing_mode, system_access
   property var history: []              // últimas trocas da conversa (q/a)
+  property var mcpTools: []             // servidores MCP de ~/.config/opencode/opencode.json
   property string pluginDir: ""         // onde está o install.sh (só usado pelo botão Instalar)
   property string fontFamily: Style.font.family
 
@@ -95,6 +96,28 @@ Item {
     return Qt.hsla((h + shift + 1) % 1, s, l, 1)
   }
 
+  readonly property int mcpActiveCount: {
+    var n = 0
+    for (var i = 0; i < mcpTools.length; i++)
+      if (mcpTools[i] && mcpTools[i].active) n++
+    return n
+  }
+  function mcpDesc(tool) {
+    if (!tool) return ""
+    return it ? String(tool.desc_it || "") : pt ? String(tool.desc_pt || "") : String(tool.desc_en || "")
+  }
+  function mcpExamples(tool) {
+    if (!tool) return ""
+    return it ? String(tool.examples_it || "") : pt ? String(tool.examples_pt || "") : String(tool.examples_en || "")
+  }
+  function mcpCategoryLabel(cat) {
+    var key = String(cat || "altro")
+    var labels = it ? ({ web: "Web", seo: "SEO", sviluppo: "Sviluppo", design: "Design", locale: "Locale", agenti: "Agenti", notizie: "Notizie", sicurezza: "Sicurezza", grafica: "Grafica", altro: "Altro" })
+      : pt ? ({ web: "Web", seo: "SEO", sviluppo: "Desenvolvimento", design: "Design", locale: "Local", agenti: "Agentes", notizie: "Notícias", sicurezza: "Segurança", grafica: "Gráficos", altro: "Outro" })
+      : ({ web: "Web", seo: "SEO", sviluppo: "Development", design: "Design", locale: "Local", agenti: "Agents", notizie: "News", sicurezza: "Security", grafica: "Graphics", altro: "Other" })
+    return labels[key] || key
+  }
+
   // --- strings -----------------------------------------------------------
   readonly property var str: it ? ({
     statusOn: "Attivo — ascolto «hey er0s»", statusPaused: "In pausa", statusOff: "Spento — microfono libero",
@@ -136,6 +159,11 @@ Item {
     tipDictateStop: "Ferma e incolla", tipLogs: "Log (journalctl -f)", tipConfig: "Configurazione",
     settingsTitle: "IMPOSTAZIONI RAPIDE", settingsMeta: "clic per cambiare", pauseLabel: "pausa",
     tipTalk: "Parla ora",
+    mcpTitle: "MERCATO MCP",
+    mcpMetaActive: "attivi", mcpMetaAvailable: "disponibili",
+    mcpEnabled: "attivo", mcpDisabled: "disponibile",
+    mcpIntro: "Server MCP configurati in OpenCode: attiva o disattiva con un clic. Le modifiche sono immediate.",
+    mcpClickHint: "clic per attivare/disattivare",
     btnInstall: "Installa",
     footHint: "icona barra: clic apre il pannello · destro pausa 30 min · medio detta"
   }) : pt ? ({
@@ -178,6 +206,11 @@ Item {
     tipDictateStop: "Parar e colar", tipLogs: "Logs (journalctl -f)", tipConfig: "Configuração",
     settingsTitle: "AJUSTES RÁPIDOS", settingsMeta: "clique para mudar", pauseLabel: "pausa",
     tipTalk: "Falar agora",
+    mcpTitle: "MERCADO MCP",
+    mcpMetaActive: "ativos", mcpMetaAvailable: "disponíveis",
+    mcpEnabled: "ativo", mcpDisabled: "disponível",
+    mcpIntro: "Servidores MCP configurados no OpenCode: ative ou desative com um clique. As mudanças são imediatas.",
+    mcpClickHint: "clique para ativar/desativar",
     btnInstall: "Instalar",
     footHint: "ícone da bar: clique abre o painel · direito pausa 30 min · meio dita"
   }) : ({
@@ -220,6 +253,11 @@ Item {
     tipDictateStop: "Stop and paste", tipLogs: "Logs (journalctl -f)", tipConfig: "Settings",
     settingsTitle: "QUICK SETTINGS", settingsMeta: "click to change", pauseLabel: "pause",
     tipTalk: "Talk now",
+    mcpTitle: "MCP MARKETPLACE",
+    mcpMetaActive: "active", mcpMetaAvailable: "available",
+    mcpEnabled: "active", mcpDisabled: "available",
+    mcpIntro: "MCP servers configured in OpenCode: toggle them with one click. Changes apply immediately.",
+    mcpClickHint: "click to enable/disable",
     btnInstall: "Install",
     footHint: "bar icon: click opens the panel · right-click pauses 30 min · middle-click dictates"
   })
@@ -643,6 +681,143 @@ Item {
         Chip { objectName: "chipAccess";   label: panel.str.chipAccess; value: panel.config.system_access || "";
                tint: panel.config.system_access === "full" ? Commons.Color.urgent : panel.fg;
                onClicked: panel.cycleSetting("system_access") }
+      }
+    }
+
+    // ---- MCP marketplace: every server in ~/.config/opencode/opencode.json
+    // with its state; a toggle rewrites the config and OpenCode reloads live.
+    SectionCard {
+      id: mcpCard
+      objectName: "mcpCard"
+      visible: panel.installed && panel.mcpTools.length > 0
+      width: parent.width
+      title: panel.str.mcpTitle
+      meta: panel.str.mcpClickHint
+      tint: panel.voiceColor
+
+      Text {
+        textFormat: Text.PlainText
+        width: parent.width
+        text: panel.str.mcpIntro
+        wrapMode: Text.WordWrap
+        color: panel.fg
+        opacity: 0.8
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.bodySmall
+        lineHeight: 1.2
+        bottomPadding: Style.space(2)
+      }
+
+      Repeater {
+        model: panel.mcpTools
+        delegate: Rectangle {
+          objectName: "mcpRow-" + String(modelData.name || "")
+          width: parent.width
+          implicitHeight: rowCol.implicitHeight + Style.space(12)
+          radius: Style.cornerRadius
+          color: Util.alpha(panel.fg, 0.02)
+          border.width: 1
+          border.color: Util.alpha(modelData.active ? Commons.Color.accent : panel.fg, modelData.active ? 0.34 : 0.12)
+
+          Row {
+            id: rowCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: Style.space(10)
+            anchors.rightMargin: Style.space(10)
+            spacing: Style.space(10)
+
+            Rectangle {
+              width: Style.space(8)
+              height: width
+              radius: width / 2
+              anchors.top: parent.top
+              anchors.topMargin: Style.space(5)
+              color: modelData.active ? Commons.Color.accent : Qt.darker(panel.fg, 1.8)
+            }
+
+            Column {
+              width: parent.width - toggleCol.width - parent.spacing * 2 - Style.space(8)
+              spacing: Style.space(2)
+
+              Row {
+                spacing: Style.space(8)
+                Text {
+                  textFormat: Text.PlainText
+                  text: String(modelData.title || modelData.name || "")
+                  color: panel.fg
+                  font.family: panel.fontFamily
+                  font.pixelSize: Style.font.bodySmall
+                  font.bold: true
+                }
+                Text {
+                  textFormat: Text.PlainText
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: panel.mcpCategoryLabel(modelData.category)
+                  color: Qt.darker(panel.fg, 1.5)
+                  font.family: panel.fontFamily
+                  font.pixelSize: Style.font.caption
+                  font.letterSpacing: 1
+                }
+              }
+              Text {
+                textFormat: Text.PlainText
+                width: parent.width
+                text: panel.mcpDesc(modelData)
+                wrapMode: Text.WordWrap
+                color: panel.fg
+                opacity: 0.78
+                font.family: panel.fontFamily
+                font.pixelSize: Style.font.bodySmall
+                lineHeight: 1.15
+              }
+              Text {
+                textFormat: Text.PlainText
+                visible: panel.mcpExamples(modelData) !== ""
+                width: parent.width
+                elide: Text.ElideRight
+                text: panel.mcpExamples(modelData)
+                color: panel.voiceColor
+                opacity: 0.7
+                font.family: panel.fontFamily
+                font.pixelSize: Style.font.caption
+              }
+            }
+
+            Column {
+              id: toggleCol
+              spacing: Style.space(2)
+              anchors.verticalCenter: parent.verticalCenter
+
+              Text {
+                textFormat: Text.PlainText
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: modelData.active ? panel.str.mcpEnabled : panel.str.mcpDisabled
+                color: modelData.active ? Commons.Color.accent : Qt.darker(panel.fg, 1.5)
+                font.family: panel.fontFamily
+                font.pixelSize: Style.font.caption
+                font.letterSpacing: 1
+              }
+              PanelSwitch {
+                objectName: "mcpToggle-" + String(modelData.name || "")
+                anchors.horizontalCenter: parent.horizontalCenter
+                checked: !!modelData.active
+                accent: Commons.Color.accent
+                onToggled: panel.run("hey-er0s mcp toggle " + String(modelData.name), false)
+              }
+            }
+          }
+        }
+      }
+
+      Text {
+        textFormat: Text.PlainText
+        width: parent.width
+        text: panel.mcpActiveCount + " " + panel.str.mcpMetaActive + " · " + (panel.mcpTools.length - panel.mcpActiveCount) + " " + panel.str.mcpMetaAvailable
+        color: Qt.darker(panel.fg, 1.5)
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
       }
     }
 
