@@ -132,13 +132,21 @@ TestCase {
     ]
     wait(30)
     compare(panel.mcpActiveCount, 1)
-    compare(findChild(panel, "mcpCard").visible, true)
+    compare(findChild(panel, "mcpCard").visible, false)
     var toggle = findChild(panel, "mcpToggle-fetch")
     verify(toggle !== null)
+    // il mercato si apre con il pulsante in fondo
+    var btn = findChild(panel, "btnMarket")
+    verify(btn !== null)
+    btn.clicked()
+    wait(20)
+    compare(panel.marketOpen, true)
+    compare(card.visible, true)
     init()
     toggle.toggled()
     compare(rec.cmd, "hey-er0s mcp toggle fetch")
     compare(rec.close, false)
+    panel.marketOpen = false
     panel.mcpTools = []
   }
 }

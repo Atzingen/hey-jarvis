@@ -261,24 +261,20 @@ launch_tui() {
 }
 
 cmd_app() {
-    if [ -x "$HOME/.local/bin/hey-er0s-ui" ]; then
-        exec "$HOME/.local/bin/hey-er0s-ui" "$@"
-    fi
-    # a MESMA interface do popup da bar, como janela própria:
-    #   1. quickshell (Omarchy/Arch) roda o QML direto;
-    #   2. PySide6 (Ubuntu etc.) roda o mesmo QML via Qt;
-    #   3. sem Qt nenhum: versão terminal (curses), zero dependências.
     local bindir appdir
     bindir="$(dirname "$(readlink -f "$0")")"
     appdir="$HOME/.local/share/jarvis/app"
-    [ -e "$appdir/qs/shell.qml" ] || appdir="$bindir/../app"
-    if [ -e "$appdir/qs/shell.qml" ]; then
-        if command -v quickshell >/dev/null 2>&1; then
-            exec quickshell -p "$appdir/qs"
-        fi
-        if python3 -c 'import PySide6' 2>/dev/null; then
-            exec python3 "$bindir/jarvis-panel.py" "$appdir"
-        fi
+    [ -e "$appdir/qs/main.qml" ] || appdir="$bindir/../app"
+    # a MESMA interface do popup da bar, como janela própria: um só QML
+    # (PanelContent.qml) nos dois lugares.
+    if [ -e "$appdir/qs/main.qml" ] && python3 -c 'import PySide6' 2>/dev/null; then
+        exec python3 "$bindir/jarvis-panel.py" "$appdir"
+    fi
+    if [ -x "$HOME/.local/bin/hey-er0s-ui" ]; then
+        exec "$HOME/.local/bin/hey-er0s-ui" "$@"
+    fi
+    if [ -e "$appdir/qs/shell.qml" ] && command -v quickshell >/dev/null 2>&1; then
+        exec quickshell -p "$appdir/qs"
     fi
     launch_tui "Er0s" python3 "$bindir/jarvis-app.py"
 }

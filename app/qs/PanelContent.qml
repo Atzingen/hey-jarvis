@@ -19,6 +19,7 @@ Item {
   property var config: ({})             // language, stt_provider, quick_provider, routing_mode, system_access
   property var history: []              // últimas trocas da conversa (q/a)
   property var mcpTools: []             // servidores MCP de ~/.config/opencode/opencode.json
+  property bool marketOpen: false       // vista del mercato MCP (pulsante MERCATO in basso)
   property string pluginDir: ""         // onde está o install.sh (só usado pelo botão Instalar)
   property string fontFamily: Style.font.family
 
@@ -164,6 +165,7 @@ Item {
     mcpEnabled: "attivo", mcpDisabled: "disponibile",
     mcpIntro: "Server MCP configurati in OpenCode: attiva o disattiva con un clic. Le modifiche sono immediate.",
     mcpClickHint: "clic per attivare/disattivare",
+    btnMarket: "MERCATO", btnBack: "‹ INDIETRO", mcpBackHint: "torna al pannello",
     btnInstall: "Installa",
     footHint: "icona barra: clic apre il pannello · destro pausa 30 min · medio detta"
   }) : pt ? ({
@@ -211,6 +213,7 @@ Item {
     mcpEnabled: "ativo", mcpDisabled: "disponível",
     mcpIntro: "Servidores MCP configurados no OpenCode: ative ou desative com um clique. As mudanças são imediatas.",
     mcpClickHint: "clique para ativar/desativar",
+    btnMarket: "MERCADO", btnBack: "‹ VOLTAR", mcpBackHint: "voltar ao painel",
     btnInstall: "Instalar",
     footHint: "ícone da bar: clique abre o painel · direito pausa 30 min · meio dita"
   }) : ({
@@ -258,6 +261,7 @@ Item {
     mcpEnabled: "active", mcpDisabled: "available",
     mcpIntro: "MCP servers configured in OpenCode: toggle them with one click. Changes apply immediately.",
     mcpClickHint: "click to enable/disable",
+    btnMarket: "MARKET", btnBack: "‹ BACK", mcpBackHint: "back to the panel",
     btnInstall: "Install",
     footHint: "bar icon: click opens the panel · right-click pauses 30 min · middle-click dictates"
   })
@@ -547,6 +551,7 @@ Item {
     Item {
       width: parent.width
       height: heroLabels.implicitHeight + Style.space(6)
+      visible: !panel.marketOpen
 
       Text {
         id: heroIcon
@@ -665,7 +670,7 @@ Item {
 
     // ---- Quick settings: what Er0s is running with; click a chip to cycle.
     SectionCard {
-      visible: panel.installed
+      visible: !panel.marketOpen && panel.installed
       width: parent.width
       title: panel.str.settingsTitle
       meta: panel.str.settingsMeta
@@ -689,11 +694,33 @@ Item {
     SectionCard {
       id: mcpCard
       objectName: "mcpCard"
-      visible: panel.installed && panel.mcpTools.length > 0
+      visible: panel.marketOpen && panel.installed && panel.mcpTools.length > 0
       width: parent.width
       title: panel.str.mcpTitle
       meta: panel.str.mcpClickHint
       tint: panel.voiceColor
+
+      Row {
+        width: parent.width
+        spacing: Style.space(10)
+        Button {
+          text: panel.str.btnBack
+          bordered: true
+          foreground: panel.fg
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.caption
+          onClicked: panel.marketOpen = false
+        }
+        Text {
+          textFormat: Text.PlainText
+          anchors.verticalCenter: parent.verticalCenter
+          text: panel.mcpActiveCount + " " + panel.str.mcpMetaActive + " · " + (panel.mcpTools.length - panel.mcpActiveCount) + " " + panel.str.mcpMetaAvailable
+          color: panel.fg
+          opacity: 0.85
+          font.family: panel.fontFamily
+          font.pixelSize: Style.font.caption
+        }
+      }
 
       Text {
         textFormat: Text.PlainText
@@ -825,7 +852,7 @@ Item {
     SectionCard {
       id: historyCard
       objectName: "historyCard"
-      visible: panel.installed && panel.hasHistory
+      visible: !panel.marketOpen && panel.installed && panel.hasHistory
       width: parent.width
       title: panel.str.historyTitle
       tint: panel.voiceColor
@@ -872,6 +899,7 @@ Item {
       tint: panel.voiceColor
       meta: "“hey er0s”"
       metaColor: panel.voiceColor
+      visible: !panel.marketOpen
 
       Text {
         textFormat: Text.PlainText
@@ -895,6 +923,7 @@ Item {
     Row {
       width: parent.width
       spacing: panel.colGap
+      visible: !panel.marketOpen
 
       SectionCard {
         id: dictCard
@@ -958,11 +987,11 @@ Item {
       }
     }
 
-    PanelSeparator { foreground: panel.fg }
+    PanelSeparator { foreground: panel.fg; visible: !panel.marketOpen && panel.installed }
 
     // ---- Footer: icon actions centered, hint below.
     Column {
-      visible: panel.installed
+      visible: !panel.marketOpen && panel.installed
       width: parent.width
       spacing: Style.space(8)
 
@@ -1034,6 +1063,16 @@ Item {
           hoverColor: panel.keysColor
           tooltipText: panel.str.tipConfig
           onClicked: panel.run("hey-er0s config", true)
+        }
+        Button {
+          objectName: "btnMarket"
+          text: panel.str.btnMarket
+          bordered: true
+          foreground: panel.fg
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.caption
+          anchors.verticalCenter: parent.verticalCenter
+          onClicked: panel.marketOpen = true
         }
       }
 
