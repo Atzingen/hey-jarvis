@@ -735,116 +735,118 @@ Item {
         bottomPadding: Style.space(2)
       }
 
-      Repeater {
-        model: panel.mcpTools
-        delegate: Rectangle {
-          objectName: "mcpRow-" + String(modelData.name || "")
-          width: parent.width
-          implicitHeight: rowCol.implicitHeight + Style.space(12)
-          radius: Style.cornerRadius
-          color: Util.alpha(panel.fg, 0.02)
-          border.width: 1
-          border.color: Util.alpha(modelData.active ? Commons.Color.accent : panel.fg, modelData.active ? 0.34 : 0.12)
+      // Due colonne: tutti i server in una sola schermata, niente scorrimento.
+      Grid {
+        id: mcpGrid
+        width: parent.width
+        columns: 2
+        columnSpacing: Style.space(10)
+        rowSpacing: Style.space(8)
 
-          Row {
-            id: rowCol
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: Style.space(10)
-            anchors.rightMargin: Style.space(10)
-            spacing: Style.space(10)
+        Repeater {
+          model: panel.mcpTools
+          delegate: Rectangle {
+            objectName: "mcpRow-" + String(modelData.name || "")
+            width: Math.floor((mcpGrid.width - mcpGrid.columnSpacing) / 2)
+            implicitHeight: rowCol.implicitHeight + Style.space(10)
+            radius: Style.cornerRadius
+            color: Util.alpha(panel.fg, 0.02)
+            border.width: 1
+            border.color: Util.alpha(modelData.active ? Commons.Color.accent : panel.fg, modelData.active ? 0.34 : 0.12)
 
-            Rectangle {
-              width: Style.space(8)
-              height: width
-              radius: width / 2
-              anchors.top: parent.top
-              anchors.topMargin: Style.space(5)
-              color: modelData.active ? Commons.Color.accent : Qt.darker(panel.fg, 1.8)
-            }
+            Row {
+              id: rowCol
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              anchors.leftMargin: Style.space(10)
+              anchors.rightMargin: Style.space(10)
+              spacing: Style.space(8)
 
-            Column {
-              width: parent.width - toggleCol.width - parent.spacing * 2 - Style.space(8)
-              spacing: Style.space(2)
+              Rectangle {
+                width: Style.space(8)
+                height: width
+                radius: width / 2
+                anchors.top: parent.top
+                anchors.topMargin: Style.space(5)
+                color: modelData.active ? Commons.Color.accent : Qt.darker(panel.fg, 1.8)
+              }
 
-              Row {
-                spacing: Style.space(8)
-                Text {
-                  textFormat: Text.PlainText
-                  text: String(modelData.title || modelData.name || "")
-                  color: panel.fg
-                  font.family: panel.fontFamily
-                  font.pixelSize: Style.font.bodySmall
-                  font.bold: true
+              Column {
+                width: parent.width - toggleCol.width - parent.spacing * 2 - Style.space(8)
+                spacing: Style.space(2)
+
+                Row {
+                  spacing: Style.space(8)
+                  Text {
+                    textFormat: Text.PlainText
+                    text: String(modelData.title || modelData.name || "")
+                    color: panel.fg
+                    font.family: panel.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    font.bold: true
+                  }
+                  Text {
+                    textFormat: Text.PlainText
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: panel.mcpCategoryLabel(modelData.category)
+                    color: Qt.darker(panel.fg, 1.5)
+                    font.family: panel.fontFamily
+                    font.pixelSize: Style.font.caption
+                    font.letterSpacing: 1
+                  }
                 }
                 Text {
                   textFormat: Text.PlainText
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: panel.mcpCategoryLabel(modelData.category)
-                  color: Qt.darker(panel.fg, 1.5)
+                  width: parent.width
+                  text: panel.mcpDesc(modelData)
+                  wrapMode: Text.WordWrap
+                  maximumLineCount: 2
+                  elide: Text.ElideRight
+                  color: panel.fg
+                  opacity: 0.78
+                  font.family: panel.fontFamily
+                  font.pixelSize: Style.font.bodySmall
+                  lineHeight: 1.15
+                }
+                Text {
+                  textFormat: Text.PlainText
+                  visible: panel.mcpExamples(modelData) !== ""
+                  width: parent.width
+                  elide: Text.ElideRight
+                  text: panel.mcpExamples(modelData)
+                  color: panel.voiceColor
+                  opacity: 0.7
+                  font.family: panel.fontFamily
+                  font.pixelSize: Style.font.caption
+                }
+              }
+
+              Column {
+                id: toggleCol
+                spacing: Style.space(2)
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                  textFormat: Text.PlainText
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  text: modelData.active ? panel.str.mcpEnabled : panel.str.mcpDisabled
+                  color: modelData.active ? Commons.Color.accent : Qt.darker(panel.fg, 1.5)
                   font.family: panel.fontFamily
                   font.pixelSize: Style.font.caption
                   font.letterSpacing: 1
                 }
-              }
-              Text {
-                textFormat: Text.PlainText
-                width: parent.width
-                text: panel.mcpDesc(modelData)
-                wrapMode: Text.WordWrap
-                color: panel.fg
-                opacity: 0.78
-                font.family: panel.fontFamily
-                font.pixelSize: Style.font.bodySmall
-                lineHeight: 1.15
-              }
-              Text {
-                textFormat: Text.PlainText
-                visible: panel.mcpExamples(modelData) !== ""
-                width: parent.width
-                elide: Text.ElideRight
-                text: panel.mcpExamples(modelData)
-                color: panel.voiceColor
-                opacity: 0.7
-                font.family: panel.fontFamily
-                font.pixelSize: Style.font.caption
-              }
-            }
-
-            Column {
-              id: toggleCol
-              spacing: Style.space(2)
-              anchors.verticalCenter: parent.verticalCenter
-
-              Text {
-                textFormat: Text.PlainText
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: modelData.active ? panel.str.mcpEnabled : panel.str.mcpDisabled
-                color: modelData.active ? Commons.Color.accent : Qt.darker(panel.fg, 1.5)
-                font.family: panel.fontFamily
-                font.pixelSize: Style.font.caption
-                font.letterSpacing: 1
-              }
-              PanelSwitch {
-                objectName: "mcpToggle-" + String(modelData.name || "")
-                anchors.horizontalCenter: parent.horizontalCenter
-                checked: !!modelData.active
-                accent: Commons.Color.accent
-                onToggled: panel.run("hey-er0s mcp toggle " + String(modelData.name), false)
+                PanelSwitch {
+                  objectName: "mcpToggle-" + String(modelData.name || "")
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  checked: !!modelData.active
+                  accent: Commons.Color.accent
+                  onToggled: panel.run("hey-er0s mcp toggle " + String(modelData.name), false)
+                }
               }
             }
           }
         }
-      }
-
-      Text {
-        textFormat: Text.PlainText
-        width: parent.width
-        text: panel.mcpActiveCount + " " + panel.str.mcpMetaActive + " · " + (panel.mcpTools.length - panel.mcpActiveCount) + " " + panel.str.mcpMetaAvailable
-        color: Qt.darker(panel.fg, 1.5)
-        font.family: panel.fontFamily
-        font.pixelSize: Style.font.caption
       }
     }
 
