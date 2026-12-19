@@ -1,0 +1,12 @@
+{
+  "descrizione": "hey-er0s, assistente vocale italiano per Omarchy (Python + QML)",
+  "giri": "giri",
+  "cancello": [
+    {
+      "nome": "py-test",
+      "quando": "tests/test_.*\\.py$",
+      "comando": ["python3", "-m", "unittest", "{files}"],
+      "secondi": 120
+    }
+  ]
+}
