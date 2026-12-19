@@ -1,0 +1,10 @@
+{
+  "bar.pausedToast": "in pausa 30 min",
+  "bar.tooltip": "Er0s — %1",
+  "state.active": "attivo",
+  "state.dictating": "sto dettando",
+  "state.manual": "attivo, solo scorciatoie",
+  "state.notInstalled": "non installato",
+  "state.off": "spento",
+  "state.paused": "in pausa"
+}

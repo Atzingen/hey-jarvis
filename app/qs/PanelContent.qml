@@ -231,6 +231,7 @@ Item {
       implicitHeight: Math.max(titleText.implicitHeight, metaText.implicitHeight)
       Text {
         id: titleText
+        textFormat: Text.PlainText
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(0, parent.width - (metaText.visible ? metaText.implicitWidth + Style.space(12) : 0))
@@ -244,6 +245,7 @@ Item {
       }
       Text {
         id: metaText
+        textFormat: Text.PlainText
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         text: sc.meta
@@ -287,7 +289,7 @@ Item {
       radius: height / 2
       color: Util.alpha(sw.accent, 0.14)
       opacity: sw.checked ? 1.0 : 0.0
-      Behavior on opacity { NumberAnimation { duration: 160 } }
+      Behavior on opacity { NumberAnimation { duration: Style.duration(160) } }
     }
     Rectangle {
       anchors.centerIn: parent
@@ -295,7 +297,7 @@ Item {
       radius: height / 2
       color: Util.alpha(sw.accent, 0.22)
       opacity: sw.checked ? 1.0 : 0.0
-      Behavior on opacity { NumberAnimation { duration: 160 } }
+      Behavior on opacity { NumberAnimation { duration: Style.duration(160) } }
     }
 
     Rectangle {
@@ -306,16 +308,16 @@ Item {
       color: sw.checked ? Util.alpha(sw.accent, 0.85) : Util.alpha(panel.fg, 0.10)
       border.width: 1
       border.color: sw.checked ? Qt.lighter(sw.accent, 1.25) : Util.alpha(panel.fg, 0.35)
-      Behavior on color { ColorAnimation { duration: 160 } }
-      Behavior on border.color { ColorAnimation { duration: 160 } }
+      Behavior on color { ColorAnimation { duration: Style.duration(160) } }
+      Behavior on border.color { ColorAnimation { duration: Style.duration(160) } }
 
       Rectangle {
         width: sw.knobSize; height: sw.knobSize; radius: sw.knobSize / 2
         anchors.verticalCenter: parent.verticalCenter
         x: sw.checked ? track.width - width - sw.knobInset : sw.knobInset
         color: sw.checked ? Qt.lighter(sw.accent, 1.6) : Qt.darker(panel.fg, 1.5)
-        Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: 160 } }
+        Behavior on x { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: Style.duration(160) } }
       }
     }
 
@@ -339,6 +341,7 @@ Item {
     border.color: Util.alpha(cap.tint, 0.5)
     Text {
       id: capText
+      textFormat: Text.PlainText
       anchors.centerIn: parent
       text: cap.label
       color: cap.tint
@@ -362,6 +365,7 @@ Item {
       KeyCap { id: capItem; label: keyRow.key; tint: keyRow.tint }
     }
     Text {
+      textFormat: Text.PlainText
       anchors.verticalCenter: parent.verticalCenter
       width: keyRow.width - keyRow.keyWidth - keyRow.spacing
       text: keyRow.action
@@ -381,6 +385,7 @@ Item {
     property int phraseWidth: Style.space(290)
     spacing: Style.space(10)
     Text {
+      textFormat: Text.PlainText
       text: voiceRow.phrase
       width: voiceRow.phraseWidth
       elide: Text.ElideRight
@@ -389,6 +394,7 @@ Item {
       font.pixelSize: Style.font.bodySmall
     }
     Text {
+      textFormat: Text.PlainText
       text: voiceRow.action
       width: voiceRow.width - voiceRow.phraseWidth - voiceRow.spacing
       elide: Text.ElideRight
@@ -417,6 +423,7 @@ Item {
       anchors.centerIn: parent
       spacing: Style.space(6)
       Text {
+        textFormat: Text.PlainText
         text: chip.label
         color: Qt.darker(panel.fg, 1.5)
         font.family: panel.fontFamily
@@ -424,6 +431,7 @@ Item {
         font.letterSpacing: 1
       }
       Text {
+        textFormat: Text.PlainText
         text: chip.value
         color: chip.tint
         font.family: panel.fontFamily
@@ -498,11 +506,12 @@ Item {
             SequentialAnimation on opacity {
               running: panel.dictating
               loops: Animation.Infinite
-              NumberAnimation { to: 0.25; duration: 450 }
-              NumberAnimation { to: 1.0; duration: 450 }
+              NumberAnimation { to: 0.25; duration: Style.duration(450) }
+              NumberAnimation { to: 1.0; duration: Style.duration(450) }
             }
           }
           Text {
+            textFormat: Text.PlainText
             width: parent.width - stateDot.width - parent.spacing
             text: panel.statusLine + (panel.detailText !== "" && !panel.dictating ? "  ·  " + panel.detailText : "")
             elide: Text.ElideRight
@@ -597,6 +606,7 @@ Item {
       metaColor: panel.voiceColor
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         text: panel.str.intro
         wrapMode: Text.WordWrap
@@ -628,6 +638,7 @@ Item {
         metaColor: panel.dictating ? Commons.Color.urgent : panel.isOn ? panel.dictColor : Qt.darker(panel.fg, 1.5)
 
         Text {
+          textFormat: Text.PlainText
           width: parent.width
           text: panel.str.dictIntro
           wrapMode: Text.WordWrap
@@ -726,6 +737,7 @@ Item {
       }
 
       Text {
+        textFormat: Text.PlainText
         anchors.horizontalCenter: parent.horizontalCenter
         text: panel.str.footHint
         color: Qt.darker(panel.fg, 1.7)

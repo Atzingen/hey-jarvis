@@ -11,8 +11,11 @@ Item {
   property string detailText: ""
   property bool dictating: false
   property bool installed: true
+  property bool popupOpen: false
   property string lang: "en"
   property var config: ({})
+
+  readonly property bool fastPoll: popupOpen || dictating || serviceState === "on" || serviceState === "manual"
 
   function probeNow() { if (!probeProc.running) probeProc.running = true }
   function refreshStatus() { if (poller.installed && !statusProc.running) statusProc.running = true }
@@ -70,16 +73,19 @@ Item {
   }
 
   Timer {
-    interval: 2000
+    id: pollTimer
+    interval: poller.fastPoll ? 2000 : 10000
     running: true
     repeat: true
     triggeredOnStart: true
     onTriggered: poller.refreshStatus()
   }
 
+  onFastPollChanged: pollTimer.restart()
+
   // Config rarely changes: probe on start, then every 30 s (and on demand).
   Timer {
-    interval: 30000
+    interval: 120000
     running: true
     repeat: true
     triggeredOnStart: true
