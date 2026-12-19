@@ -6,6 +6,7 @@
 #   jarvis talk               # liga se necessário e inicia uma conversa
 #   jarvis status             # JSON pro waybar
 #   jarvis status-short       # 'on' ou 'off'
+#   jarvis history [N]        # últimas N trocas da conversa (JSON por linha, default 2)
 #   jarvis pause <duração>    # off agora, on depois (ex: jarvis pause 45m)
 #   jarvis wake on|off|toggle|status   # só a escuta do "hey jarvis" (mic fecha; atalhos seguem)
 #   jarvis log                # journalctl -f no serviço
@@ -74,6 +75,21 @@ cmd_toggle_notify() {
 
 cmd_status_short() {
     if is_active; then echo "on"; else echo "off"; fi
+}
+
+cmd_history() {
+    local state="$STATE_DIR/jarvis-state.json" limit="${1:-2}"
+    [[ "$limit" =~ ^[0-9]+$ ]] || limit=2
+    python3 - "$state" "$limit" <<'PY'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as fh:
+        state = json.load(fh)
+except (OSError, ValueError):
+    raise SystemExit(0)
+for item in (state.get("exchanges") or [])[-int(sys.argv[2]):]:
+    print(json.dumps({"q": str(item.get("q", "")), "a": str(item.get("a", ""))}, ensure_ascii=False))
+PY
 }
 
 cmd_status() {
@@ -307,6 +323,7 @@ case "${1:-}" in
     toggle-notify)        cmd_toggle_notify ;;
     status)               cmd_status ;;
     status-short)         cmd_status_short ;;
+    history)              cmd_history "${2:-2}" ;;
     pause)                cmd_pause "${2:-}" ;;
     pause-notify)         cmd_pause_notify "${2:-30m}" ;;
     pause-meeting)        cmd_pause_meeting ;;

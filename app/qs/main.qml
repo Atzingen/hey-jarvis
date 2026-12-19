@@ -25,6 +25,7 @@ Window {
     installed: bridge.installed
     lang: bridge.lang
     config: bridge.config
+    history: bridge.history
     onRunRequested: function(cmd, close) {
       bridge.run(cmd)
     }

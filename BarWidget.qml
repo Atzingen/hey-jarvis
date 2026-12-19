@@ -104,6 +104,7 @@ BarWidget {
       installed: poller.installed
       lang: poller.lang
       config: poller.config
+      history: poller.history
       pluginDir: root.pluginDir
       fontFamily: root.fontFamily
       onRunRequested: function(cmd, close) { root.run(cmd, close) }

@@ -112,4 +112,12 @@ TestCase {
     compare(rec.cmd, "hey-er0s talk")
     compare(rec.close, true)
   }
+
+  function test_history_card_shows_last_exchanges() {
+    compare(panel.hasHistory, false)
+    panel.history = [{ q: "quanti container?", a: "tre" }]
+    compare(panel.hasHistory, true)
+    panel.history = []
+    compare(panel.hasHistory, false)
+  }
 }

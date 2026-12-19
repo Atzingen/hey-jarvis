@@ -29,6 +29,7 @@ ShellRoot {
       installed: poller.installed
       lang: poller.lang
       config: poller.config
+      history: poller.history
       onRunRequested: function(cmd, close) {
         Quickshell.execDetached(["bash", "-c", cmd])
         poller.refreshSoon()

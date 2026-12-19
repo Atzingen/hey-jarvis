@@ -24,7 +24,9 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
 JARVIS = str(Path(__file__).resolve().parent / "jarvis")
-DICTATING_FILE = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "jarvis-dictating"
+RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+DICTATING_FILE = RUNTIME_DIR / "jarvis-dictating"
+STATE_FILE = RUNTIME_DIR / "jarvis-state.json"
 CONFIG_KEYS = ("language", "stt_provider", "quick_provider", "routing_mode", "system_access")
 
 
@@ -48,6 +50,7 @@ class Bridge(QObject):
         self._installed = True
         self._lang = "en"
         self._config: dict[str, str] = {}
+        self._history: list[dict[str, str]] = []
         self._last_probe = 0.0
 
     def _jarvis(self, *args: str) -> str:
@@ -72,6 +75,14 @@ class Bridge(QObject):
         self._detail = re.sub(
             r"\w{3} \d{4}-\d{2}-\d{2} (\d{2}:\d{2}):\d{2}( [-+]\d{2,4}| \w+)?", r"\1", detail)
         self._dictating = DICTATING_FILE.exists()
+        try:
+            state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            self._history = [
+                {"q": str(item.get("q", "")), "a": str(item.get("a", ""))}
+                for item in (state.get("exchanges") or [])[-2:]
+            ]
+        except (OSError, ValueError, AttributeError):
+            self._history = []
         if time.monotonic() - self._last_probe > 30:
             self._last_probe = time.monotonic()
             self._config = {k: self._jarvis("config", "get", k).strip() for k in CONFIG_KEYS}
@@ -91,6 +102,7 @@ class Bridge(QObject):
     installed = Property(bool, lambda self: self._installed, notify=changed)
     lang = Property(str, lambda self: self._lang, notify=changed)
     config = Property("QVariant", lambda self: self._config, notify=changed)
+    history = Property("QVariant", lambda self: self._history, notify=changed)
 
 
 def main() -> int:

@@ -14,6 +14,7 @@ Item {
   property bool popupOpen: false
   property string lang: "en"
   property var config: ({})
+  property var history: []              // últimas trocas da conversa (q/a)
 
   readonly property bool fastPoll: popupOpen || dictating || serviceState === "on" || serviceState === "manual"
 
@@ -50,7 +51,8 @@ Item {
     id: probeProc
     command: ["bash", "-c",
       "command -v hey-er0s >/dev/null || { echo missing; exit 0; }; echo installed; " +
-      "for k in language stt_provider quick_provider routing_mode system_access; do printf '%s=%s\\n' \"$k\" \"$(hey-er0s config get \"$k\" 2>/dev/null)\"; done"]
+      "for k in language stt_provider quick_provider routing_mode system_access; do printf '%s=%s\\n' \"$k\" \"$(hey-er0s config get \"$k\" 2>/dev/null)\"; done; " +
+      "echo '#history'; hey-er0s history 2 2>/dev/null || true"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -58,11 +60,19 @@ Item {
         poller.installed = lines[0] === "installed"
         if (!poller.installed) return
         var cfg = {}
+        var hist = []
+        var inHistory = false
         for (var i = 1; i < lines.length; i++) {
+          if (lines[i] === "#history") { inHistory = true; continue }
+          if (inHistory) {
+            try { hist.push(JSON.parse(lines[i])) } catch (e) {}
+            continue
+          }
           var eq = lines[i].indexOf("=")
           if (eq > 0) cfg[lines[i].substring(0, eq)] = lines[i].substring(eq + 1).trim()
         }
         poller.config = cfg
+        poller.history = hist
         if (cfg.language) poller.lang = cfg.language
       }
     }

@@ -17,6 +17,7 @@ Item {
   property bool installed: true
   property string lang: "en"
   property var config: ({})             // language, stt_provider, quick_provider, routing_mode, system_access
+  property var history: []              // últimas trocas da conversa (q/a)
   property string pluginDir: ""         // onde está o install.sh (só usado pelo botão Instalar)
   property string fontFamily: Style.font.family
 
@@ -26,6 +27,7 @@ Item {
   readonly property bool isOn: serviceState === "on" || serviceState === "manual"
   readonly property bool wakeOn: serviceState === "on"
   readonly property bool isPaused: serviceState === "paused"
+  readonly property bool hasHistory: history !== undefined && history !== null && history.length > 0
   readonly property bool pt: lang.indexOf("pt") === 0
   readonly property bool it: lang.indexOf("it") === 0
 
@@ -102,6 +104,7 @@ Item {
     statusDictating: "Sto dettando…",
     notInstalled: "Non installato — premi Installa per configurare il servizio voce",
     chipLang: "LINGUA", chipStt: "STT", chipQuick: "AGENTE", chipDeep: "ROUTING", chipAccess: "ACCESSO",
+    historyTitle: "ULTIMI SCAMBI",
     voiceTitle: "CONVERSAZIONE VOCALE",
     intro: "Di' «hey er0s» e parla dopo il saluto: ascolta finché non smetti e apre la finestra della conversazione. Senza parole chiave: decide il modello.",
     rows: [
@@ -143,6 +146,7 @@ Item {
     statusDictating: "Gravando ditado…",
     notInstalled: "Não instalado — clique em Instalar para configurar o serviço de voz",
     chipLang: "IDIOMA", chipStt: "STT", chipQuick: "AGENTE", chipDeep: "ROTEAMENTO", chipAccess: "ACESSO",
+    historyTitle: "ÚLTIMAS TROCAS",
     voiceTitle: "CONVERSA POR VOZ",
     intro: "Diga “hey er0s” e fale depois da saudação — ele escuta até você parar e abre a janela da conversa. Não há palavras-chave: o modelo decide.",
     rows: [
@@ -184,6 +188,7 @@ Item {
     statusDictating: "Recording dictation…",
     notInstalled: "Not installed — click Install to set up the voice service",
     chipLang: "LANGUAGE", chipStt: "STT", chipQuick: "AGENT", chipDeep: "ROUTING", chipAccess: "ACCESS",
+    historyTitle: "LAST EXCHANGES",
     voiceTitle: "VOICE CONVERSATION",
     intro: "Say “hey er0s” and talk after the greeting — it listens until you stop and opens the conversation window. No keywords: the model decides.",
     rows: [
@@ -638,6 +643,50 @@ Item {
         Chip { objectName: "chipAccess";   label: panel.str.chipAccess; value: panel.config.system_access || "";
                tint: panel.config.system_access === "full" ? Commons.Color.urgent : panel.fg;
                onClicked: panel.cycleSetting("system_access") }
+      }
+    }
+
+    // ---- Last exchanges: what was said recently (jarvis-state.json).
+    SectionCard {
+      id: historyCard
+      objectName: "historyCard"
+      visible: panel.installed && panel.hasHistory
+      width: parent.width
+      title: panel.str.historyTitle
+      tint: panel.voiceColor
+      Column {
+        width: parent.width
+        spacing: Style.space(8)
+        Repeater {
+          model: panel.history
+          delegate: Column {
+            width: parent.width
+            spacing: Style.space(2)
+            Text {
+              width: parent.width
+              textFormat: Text.PlainText
+              text: "› " + String(modelData.q || "")
+              color: panel.voiceColor
+              font.family: panel.fontFamily
+              font.pixelSize: Style.font.bodySmall
+              maximumLineCount: 2
+              elide: Text.ElideRight
+              wrapMode: Text.Wrap
+            }
+            Text {
+              width: parent.width
+              textFormat: Text.PlainText
+              text: String(modelData.a || "")
+              color: panel.fg
+              opacity: 0.85
+              font.family: panel.fontFamily
+              font.pixelSize: Style.font.bodySmall
+              maximumLineCount: 3
+              elide: Text.ElideRight
+              wrapMode: Text.Wrap
+            }
+          }
+        }
       }
     }
 
