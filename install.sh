@@ -136,7 +136,7 @@ if [[ ${1:-} == "--uninstall" ]]; then
   else
     say "Kept ~/.config/jarvis (settings, profiles) and $VOICES — pass --purge to remove them"
   fi
-  say "Uninstalled. Remove the bar widget with: omarchy plugin remove atzingen.jarvis"
+  say "Uninstalled. Remove the bar widget with: omarchy plugin remove autcir.hey-er0s"
   exit 0
 fi
 

@@ -28,5 +28,6 @@ Window {
     onRunRequested: function(cmd, close) {
       bridge.run(cmd)
     }
+    onCloseRequested: win.close()
   }
 }

@@ -107,6 +107,7 @@ BarWidget {
       pluginDir: root.pluginDir
       fontFamily: root.fontFamily
       onRunRequested: function(cmd, close) { root.run(cmd, close) }
+      onCloseRequested: root.close()
     }
   }
 }

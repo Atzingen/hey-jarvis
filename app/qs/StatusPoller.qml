@@ -19,11 +19,15 @@ Item {
 
   function probeNow() { if (!probeProc.running) probeProc.running = true }
   function refreshStatus() { if (poller.installed && !statusProc.running) statusProc.running = true }
-  // Right after an action (toggle, pause…): re-read the state as soon as
-  // systemd had time to apply it, instead of waiting for the next 2 s tick.
+  // Right after an action (toggle, pause, config…): re-read state and config as
+  // soon as systemd had time to apply it, instead of waiting for the next tick.
   function refreshSoon() { refreshTimer.restart() }
 
-  Timer { id: refreshTimer; interval: 600; onTriggered: poller.refreshStatus() }
+  Timer {
+    id: refreshTimer
+    interval: 600
+    onTriggered: { poller.refreshStatus(); poller.probeNow() }
+  }
 
   function applyStatus(raw) {
     var lines = String(raw).trim().split("\n")

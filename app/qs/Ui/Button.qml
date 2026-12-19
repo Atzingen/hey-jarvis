@@ -32,6 +32,7 @@ Rectangle {
     spacing: 6
     Text {
       visible: root.iconText !== ""
+      textFormat: Text.PlainText
       anchors.verticalCenter: parent.verticalCenter
       text: root.iconText
       color: root.foreground
@@ -40,6 +41,7 @@ Rectangle {
     }
     Text {
       visible: root.text !== ""
+      textFormat: Text.PlainText
       anchors.verticalCenter: parent.verticalCenter
       text: root.text
       color: root.foreground

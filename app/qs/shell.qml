@@ -33,6 +33,7 @@ ShellRoot {
         Quickshell.execDetached(["bash", "-c", cmd])
         poller.refreshSoon()
       }
+      onCloseRequested: win.close()
     }
   }
 }

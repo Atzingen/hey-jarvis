@@ -25,6 +25,7 @@ Rectangle {
 
   Text {
     anchors.centerIn: parent
+    textFormat: Text.PlainText
     text: root.iconText
     color: root.enabled ? (mouse.containsMouse ? root.hoverColor : root.foreground) : Qt.darker(root.foreground, 2.0)
     font.family: root.fontFamily
@@ -53,6 +54,7 @@ Rectangle {
     border.color: Util.alpha(Commons.Color.foreground, 0.4)
     Text {
       id: tipText
+      textFormat: Text.PlainText
       anchors.centerIn: parent
       text: root.tooltipText
       color: Commons.Color.foreground

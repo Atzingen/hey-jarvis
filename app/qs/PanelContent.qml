@@ -21,6 +21,7 @@ Item {
   property string fontFamily: Style.font.family
 
   signal runRequested(string cmd, bool close)
+  signal closeRequested()
 
   readonly property bool isOn: serviceState === "on" || serviceState === "manual"
   readonly property bool wakeOn: serviceState === "on"
@@ -50,6 +51,28 @@ Item {
     pendingWake = wakeOn ? "off" : "on"
     pendingTimer.restart()
     run("hey-er0s wake toggle", false)
+  }
+
+  // Values mirror the choices in bin/jarvis_config.py, in the same order.
+  readonly property var configOptions: ({
+    "language": ["it", "en", "pt-BR"],
+    "stt_provider": ["auto", "local", "nemotron", "openai"],
+    "quick_provider": ["opencode", "claude", "codex"],
+    "routing_mode": ["agent", "assistant", "jev", "local"],
+    "system_access": ["ask", "full", "off"]
+  })
+  function cycleSetting(key) {
+    var values = panel.configOptions[key] || []
+    if (!values.length) return
+    var current = String((panel.config || ({}))[key] || "")
+    var next = values[(values.indexOf(current) + 1) % values.length]
+    run("hey-er0s config set " + key + " " + next, false)
+  }
+
+  focus: true
+  Keys.onEscapePressed: function(ev) {
+    panel.closeRequested()
+    ev.accepted = true
   }
 
   // --- palette ------------------------------------------------------------
@@ -108,6 +131,8 @@ Item {
     keyConfig: "configurazione nel terminale",
     tipOn: "Accendi", tipOff: "Spegni", tipPause: "Pausa 30 min", tipDictate: "Detta ora",
     tipDictateStop: "Ferma e incolla", tipLogs: "Log (journalctl -f)", tipConfig: "Configurazione",
+    settingsTitle: "IMPOSTAZIONI RAPIDE", settingsMeta: "clic per cambiare", pauseLabel: "pausa",
+    tipTalk: "Parla ora",
     btnInstall: "Installa",
     footHint: "icona barra: clic apre il pannello · destro pausa 30 min · medio detta"
   }) : pt ? ({
@@ -147,6 +172,8 @@ Item {
     keyConfig: "configuração no terminal",
     tipOn: "Ligar", tipOff: "Desligar", tipPause: "Pausar 30 min", tipDictate: "Ditar agora",
     tipDictateStop: "Parar e colar", tipLogs: "Logs (journalctl -f)", tipConfig: "Configuração",
+    settingsTitle: "AJUSTES RÁPIDOS", settingsMeta: "clique para mudar", pauseLabel: "pausa",
+    tipTalk: "Falar agora",
     btnInstall: "Instalar",
     footHint: "ícone da bar: clique abre o painel · direito pausa 30 min · meio dita"
   }) : ({
@@ -186,6 +213,8 @@ Item {
     keyConfig: "settings in the terminal",
     tipOn: "Turn on", tipOff: "Turn off", tipPause: "Pause 30 min", tipDictate: "Dictate now",
     tipDictateStop: "Stop and paste", tipLogs: "Logs (journalctl -f)", tipConfig: "Settings",
+    settingsTitle: "QUICK SETTINGS", settingsMeta: "click to change", pauseLabel: "pause",
+    tipTalk: "Talk now",
     btnInstall: "Install",
     footHint: "bar icon: click opens the panel · right-click pauses 30 min · middle-click dictates"
   })
@@ -405,19 +434,27 @@ Item {
     }
   }
 
-  // "LABEL value" chip for the config strip.
+  // "LABEL value" chip for the config strip. Clicking cycles the setting.
   component Chip: Rectangle {
     id: chip
     property string label: ""
     property string value: ""
     property color tint: panel.fg
     visible: value !== ""
+    signal clicked()
     implicitWidth: chipRow.implicitWidth + Style.space(14)
     implicitHeight: chipRow.implicitHeight + Style.space(6)
     radius: Style.cornerRadius > 0 ? height / 2 : 0
-    color: Util.alpha(panel.fg, 0.04)
+    color: chipMouse.containsMouse ? Util.alpha(panel.fg, 0.10) : Util.alpha(panel.fg, 0.04)
     border.width: 1
-    border.color: Util.alpha(panel.fg, 0.10)
+    border.color: chipMouse.containsMouse ? Util.alpha(panel.fg, 0.35) : Util.alpha(panel.fg, 0.10)
+    MouseArea {
+      id: chipMouse
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: chip.clicked()
+    }
     Row {
       id: chipRow
       anchors.centerIn: parent
@@ -583,18 +620,25 @@ Item {
       }
     }
 
-    // ---- Config chips: what the assistant is running with right now.
-    Flow {
+    // ---- Quick settings: what Er0s is running with; click a chip to cycle.
+    SectionCard {
       visible: panel.installed
       width: parent.width
-      spacing: Style.space(6)
-      Chip { label: panel.str.chipLang;  value: panel.config.language || "";        tint: panel.fg }
-      Chip { label: panel.str.chipStt;   value: panel.config.stt_provider || "";    tint: panel.dictColor }
-      Chip { label: panel.str.chipQuick; value: panel.config.quick_provider || "";  tint: panel.voiceColor }
-      Chip { label: panel.str.chipDeep;  value: panel.config.routing_mode || "";      tint: panel.keysColor }
-      // machine access mode: "full" is the only one without a consent step, so it stands out
-      Chip { label: panel.str.chipAccess; value: panel.config.system_access || "";
-             tint: panel.config.system_access === "full" ? Commons.Color.urgent : panel.fg }
+      title: panel.str.settingsTitle
+      meta: panel.str.settingsMeta
+      tint: panel.keysColor
+      Flow {
+        width: parent.width
+        spacing: Style.space(6)
+        Chip { objectName: "chipLanguage"; label: panel.str.chipLang;  value: panel.config.language || "";        tint: panel.fg;        onClicked: panel.cycleSetting("language") }
+        Chip { objectName: "chipStt";      label: panel.str.chipStt;   value: panel.config.stt_provider || "";    tint: panel.dictColor; onClicked: panel.cycleSetting("stt_provider") }
+        Chip { objectName: "chipQuick";    label: panel.str.chipQuick; value: panel.config.quick_provider || "";  tint: panel.voiceColor; onClicked: panel.cycleSetting("quick_provider") }
+        Chip { objectName: "chipRouting";  label: panel.str.chipDeep;  value: panel.config.routing_mode || "";    tint: panel.keysColor; onClicked: panel.cycleSetting("routing_mode") }
+        // machine access mode: "full" is the only one without a consent step, so it stands out
+        Chip { objectName: "chipAccess";   label: panel.str.chipAccess; value: panel.config.system_access || "";
+               tint: panel.config.system_access === "full" ? Commons.Color.urgent : panel.fg;
+               onClicked: panel.cycleSetting("system_access") }
+      }
     }
 
     // ---- Voice conversation guide.
@@ -699,6 +743,32 @@ Item {
       spacing: Style.space(8)
 
       Row {
+        visible: panel.isOn
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: Style.space(8)
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: panel.str.pauseLabel
+          color: Qt.darker(panel.fg, 1.5)
+          font.family: panel.fontFamily
+          font.pixelSize: Style.font.caption
+          font.letterSpacing: 1
+        }
+        Repeater {
+          model: [["15m", "pause15"], ["30m", "pause30"], ["1h", "pause60"]]
+          delegate: Button {
+            objectName: modelData[1]
+            text: modelData[0]
+            bordered: true
+            foreground: panel.pausedColor
+            fontFamily: panel.fontFamily
+            fontSize: Style.font.bodySmall
+            onClicked: panel.run("hey-er0s pause " + modelData[0], true)
+          }
+        }
+      }
+
+      Row {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Style.space(10)
 
@@ -707,6 +777,13 @@ Item {
           hoverColor: panel.isOn ? Commons.Color.urgent : Commons.Color.accent
           tooltipText: panel.isOn ? panel.str.tipOff : panel.str.tipOn
           onClicked: panel.toggleService()
+        }
+        FooterAction {
+          objectName: "talkButton"
+          iconText: "󰧑"
+          hoverColor: panel.voiceColor
+          tooltipText: panel.str.tipTalk
+          onClicked: panel.run("hey-er0s talk", true)
         }
         FooterAction {
           iconText: "󰏤"
