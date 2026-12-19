@@ -138,15 +138,67 @@ TestCase {
     // il mercato si apre con il pulsante in fondo
     var btn = findChild(panel, "btnMarket")
     verify(btn !== null)
+    // icona carrello, nessun testo «MERCATO»
+    compare(btn.iconText, "󰄐")
     btn.clicked()
     wait(20)
     compare(panel.marketOpen, true)
-    compare(card.visible, true)
+    var mcp = findChild(panel, "mcpCard")
+    verify(mcp !== null)
     init()
     toggle.toggled()
     compare(rec.cmd, "hey-er0s mcp toggle fetch")
     compare(rec.close, false)
     panel.marketOpen = false
+    panel.mcpTools = []
+  }
+
+  function test_settings_from_gear_button() {
+    var gear = findChild(panel, "btnSettings")
+    verify(gear !== null)
+    gear.clicked()
+    wait(20)
+    compare(panel.settingsOpen, true)
+    compare(panel.marketOpen, false)
+
+    // esc chiude le impostazioni senza chiudere il pannello
+    init()
+    keyClick(Qt.Key_Escape)
+    compare(panel.settingsOpen, false)
+    compare(rec.count, 0)
+
+    // aprire il mercato chiude le impostazioni
+    gear.clicked()
+    wait(20)
+    var cart = findChild(panel, "btnMarket")
+    verify(cart !== null)
+    cart.clicked()
+    wait(20)
+    compare(panel.marketOpen, true)
+    compare(panel.settingsOpen, false)
+    panel.marketOpen = false
+  }
+
+  function test_settings_apply_emits_config_commands() {
+    var gear = findChild(panel, "btnSettings")
+    verify(gear !== null)
+    gear.clicked()
+    wait(20)
+    compare(panel.settingsOpen, true)
+
+    var apply = findChild(panel, "btnApply")
+    verify(apply !== null)
+    init()
+    // non c'è nulla da applicare: apply disattivata
+    compare(apply.enabled, false)
+
+    init()
+    panel.stage("voice", "kokoro:if_sara")
+    compare(apply.enabled, true)
+    apply.clicked()
+    compare(rec.cmd.indexOf("hey-er0s config set voice 'kokoro:if_sara'"), 0)
+    compare(rec.cmd.indexOf("systemctl --user restart voice-launcher.service") > 0, true)
+    compare(panel.settingsOpen, false)
     panel.mcpTools = []
   }
 }

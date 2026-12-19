@@ -68,7 +68,7 @@ fetch_verified() {
 VOICE_MAX_BYTES=$((128 * 1024 * 1024))   # a Piper medium voice is ~63 MB
 OWW_MAX_BYTES=$((32 * 1024 * 1024))      # openWakeWord models are 1–4 MB
 
-SCRIPTS=(voice-launcher voice-launcher.py jarvis hey-er0s jarvis_config.py jarvis-config.py jarvis_i18n.py
+SCRIPTS=(voice-launcher voice-launcher.py jarvis hey-er0s jarvis_config.py jarvis-config.py jarvis_i18n.py jarvis_mcp.py jarvis_models.py
          jarvis_stt.py jarvis_nemotron.py jarvis_events.py jarvis_dictate.py jarvis_dictation_stream.py jarvis_narrate.py jarvis-window.py jarvis-conversation.py jarvis-app.py jarvis-panel.py
          jarvis_consent.py jarvis-consent.py jarvis_consent_mcp.py jarvis_picoh.py dev-layout
          jarvis_routing.py jarvis_router_api.py jarvis_router_jev.py jarvis_router_local.py

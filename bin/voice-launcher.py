@@ -1218,11 +1218,12 @@ def tts(text: str, listener: "BargeInListener | None" = None, stop_when=None) ->
             python = Path.home() / ".local/lib/kokoro-onnx-0.6.1/venv/bin/python"
             model = Path.home() / ".local/lib/kokoro-onnx-0.6.1/models/kokoro-v1.0.onnx"
             voices = Path.home() / ".local/lib/kokoro-onnx-0.6.1/models/voices-v1.0.bin"
+            kokoro_lang = {"it": "it", "pt-BR": "pt-br", "en": "en-us"}.get(LANG, "en-us")
             script = ("import sys, soundfile as sf; from kokoro_onnx import Kokoro; "
                       "k=Kokoro(sys.argv[1], sys.argv[2]); s,r=k.create(sys.stdin.read().strip(), "
-                      "voice=sys.argv[3], speed=float(sys.argv[4]), lang='it'); sf.write(sys.argv[5], s, r)")
+                      "voice=sys.argv[3], speed=float(sys.argv[4]), lang=sys.argv[6]); sf.write(sys.argv[5], s, r)")
             subprocess.run([str(python), "-c", script, str(model), str(voices), KOKORO_VOICE,
-                            f"{1.0 / max(0.5, min(2.0, VOICE_LENGTH_SCALE)):.2f}", wav],
+                            f"{1.0 / max(0.5, min(2.0, VOICE_LENGTH_SCALE)):.2f}", wav, kokoro_lang],
                            input=text.encode(), check=True, capture_output=True, timeout=20)
         else:
             subprocess.run(

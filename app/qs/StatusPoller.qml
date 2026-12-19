@@ -16,6 +16,7 @@ Item {
   property var config: ({})
   property var history: []              // últimas trocas da conversa (q/a)
   property var mcpTools: []             // servidores MCP (hey-er0s mcp json)
+  property var models: []               // catálogo de modelos (hey-er0s models json)
 
   readonly property bool fastPoll: popupOpen || dictating || serviceState === "on" || serviceState === "manual"
 
@@ -52,9 +53,12 @@ Item {
     id: probeProc
     command: ["bash", "-c",
       "command -v hey-er0s >/dev/null || { echo missing; exit 0; }; echo installed; " +
-      "for k in language stt_provider quick_provider routing_mode system_access; do printf '%s=%s\\n' \"$k\" \"$(hey-er0s config get \"$k\" 2>/dev/null)\"; done; " +
+      "for k in language stt_provider quick_provider routing_mode system_access " +
+      "voice voice_length_scale address greeting opencode_model claude_quick_model " +
+      "codex_model opencode_fallback_model; do printf '%s=%s\\n' \"$k\" \"$(hey-er0s config get \"$k\" 2>/dev/null)\"; done; " +
       "echo '#history'; hey-er0s history 2 2>/dev/null || true; " +
-      "echo '#mcp'; hey-er0s mcp json 2>/dev/null || echo '[]'"]
+      "echo '#mcp'; hey-er0s mcp json 2>/dev/null || echo '[]'; " +
+      "echo '#models'; hey-er0s models json 2>/dev/null || echo '[]'"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -64,10 +68,12 @@ Item {
         var cfg = {}
         var hist = []
         var mcp = []
+        var models = []
         var mode = ""
         for (var i = 1; i < lines.length; i++) {
           if (lines[i] === "#history") { mode = "history"; continue }
           if (lines[i] === "#mcp") { mode = "mcp"; continue }
+          if (lines[i] === "#models") { mode = "models"; continue }
           if (mode === "history") {
             try { hist.push(JSON.parse(lines[i])) } catch (e) {}
             continue
@@ -79,12 +85,20 @@ Item {
             } catch (e) {}
             continue
           }
+          if (mode === "models") {
+            try {
+              var parsed = JSON.parse(lines[i])
+              if (Array.isArray(parsed)) models = parsed
+            } catch (e) {}
+            continue
+          }
           var eq = lines[i].indexOf("=")
           if (eq > 0) cfg[lines[i].substring(0, eq)] = lines[i].substring(eq + 1).trim()
         }
         poller.config = cfg
         poller.history = hist
         poller.mcpTools = mcp
+        poller.models = models
         if (cfg.language) poller.lang = cfg.language
       }
     }

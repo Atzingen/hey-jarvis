@@ -18,6 +18,7 @@
 #   jarvis stt install-nemotron|status  # reconhecimento Nemotron opcional
 #   jarvis session open|status|stop <id> # sessão exata do agente
 #   jarvis mcp [list|json|toggle <nome>] # inventário dos servidores MCP (OpenCode)
+#   jarvis models json          # catálogo de modelos para a tela de configuração
 #   jarvis picoh [probe|demo|reset|fake]   # robô Picoh: procura, percorre as fases, repouso
 #
 #   jarvis pause-meeting         # (uso interno do watcher de reunião)
@@ -305,6 +306,12 @@ cmd_mcp() {
     exec "$(env_python)" "$bindir/jarvis_mcp.py" "$@"
 }
 
+cmd_models() {
+    local bindir
+    bindir="$(dirname "$(readlink -f "$0")")"
+    exec python3 "$bindir/jarvis_models.py" "$@"
+}
+
 cmd_picoh() {
     # probe = procura o robô | demo = percorre as fases | reset = repouso | fake = demo sem robô
     local action="${1:-probe}" bindir
@@ -340,6 +347,7 @@ case "${1:-}" in
     stt)                  shift; exec "$(env_python)" "$(dirname "$(readlink -f "$0")")/jarvis_nemotron.py" "$@" ;;
     session)              shift; exec "$(env_python)" "$(dirname "$(readlink -f "$0")")/jarvis_sessions.py" "$@" ;;
     mcp)                  shift; cmd_mcp "$@" ;;
+    models)               shift; cmd_models "$@" ;;
     picoh)                cmd_picoh "${2:-probe}" ;;
     *)
         sed -n '2,19p' "$0" | sed 's/^# \?//'

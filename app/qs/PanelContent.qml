@@ -19,12 +19,17 @@ Item {
   property var config: ({})             // language, stt_provider, quick_provider, routing_mode, system_access
   property var history: []              // últimas trocas da conversa (q/a)
   property var mcpTools: []             // servidores MCP de ~/.config/opencode/opencode.json
-  property bool marketOpen: false       // vista del mercato MCP (pulsante MERCATO in basso)
+  property bool marketOpen: false       // vista del mercato MCP (pulsante carrello in basso)
+  property bool settingsOpen: false     // vista delle impostazioni (pulsante ingranaggio)
+  property var models: []               // catálogo de modelos por provedor (hey-er0s models json)
+  property var draft: ({})              // alterações pendentes da tela de configuração
+  property string modelFilter: ""       // busca na lista de modelos
   property string pluginDir: ""         // onde está o install.sh (só usado pelo botão Instalar)
   property string fontFamily: Style.font.family
 
   signal runRequested(string cmd, bool close)
   signal closeRequested()
+  signal modelsRefreshRequested()
 
   readonly property bool isOn: serviceState === "on" || serviceState === "manual"
   readonly property bool wakeOn: serviceState === "on"
@@ -75,7 +80,9 @@ Item {
 
   focus: true
   Keys.onEscapePressed: function(ev) {
-    panel.closeRequested()
+    if (panel.settingsOpen) panel.closeSettings()
+    else if (panel.marketOpen) panel.marketOpen = false
+    else panel.closeRequested()
     ev.accepted = true
   }
 
@@ -117,6 +124,128 @@ Item {
       : pt ? ({ web: "Web", seo: "SEO", sviluppo: "Desenvolvimento", design: "Design", locale: "Local", agenti: "Agentes", notizie: "Notícias", sicurezza: "Segurança", grafica: "Gráficos", altro: "Outro" })
       : ({ web: "Web", seo: "SEO", sviluppo: "Development", design: "Design", locale: "Local", agenti: "Agents", notizie: "News", sicurezza: "Security", grafica: "Graphics", altro: "Other" })
     return labels[key] || key
+  }
+
+  // --- impostazioni -------------------------------------------------------
+  // Valore effettivo: prima la modifica in sospeso, poi la configurazione
+  // letta dal servizio, poi il default della UI.
+  function field(key, fallback) {
+    var d = panel.draft || ({})
+    if (Object.prototype.hasOwnProperty.call(d, key)) return d[key]
+    var c = panel.config || ({})
+    if (Object.prototype.hasOwnProperty.call(c, key) && c[key] !== "" && c[key] !== undefined) return c[key]
+    return fallback
+  }
+  function stage(key, value) {
+    var next = ({})
+    var old = panel.draft || ({})
+    for (var k in old) next[k] = old[k]
+    next[key] = value
+    panel.draft = next
+  }
+  function clearDraft() { panel.draft = ({}) }
+  function openSettings() {
+    panel.marketOpen = false
+    panel.clearDraft()
+    panel.settingsOpen = true
+  }
+  function openMarket() {
+    panel.settingsOpen = false
+    panel.marketOpen = true
+  }
+  function closeViews() {
+    panel.marketOpen = false
+    panel.settingsOpen = false
+  }
+  function closeSettings() {
+    panel.settingsOpen = false
+    panel.clearDraft()
+  }
+  function providerEntry(provider) {
+    var list = panel.models || []
+    for (var i = 0; i < list.length; i++)
+      if (list[i] && list[i].provider === provider) return list[i]
+    return null
+  }
+  function modelKey() {
+    var entry = panel.providerEntry(panel.field("quick_provider", "opencode"))
+    return entry ? String(entry.key) : "opencode_model"
+  }
+  function modelChoices() {
+    var entry = panel.providerEntry(panel.field("quick_provider", "opencode"))
+    return entry ? (entry.models || []) : []
+  }
+  function filteredModels() {
+    var all = panel.modelChoices()
+    var f = String(panel.modelFilter || "").trim().toLowerCase()
+    if (f === "") return all
+    var out = []
+    for (var i = 0; i < all.length; i++) {
+      var m = all[i] || ({})
+      var hay = String(m.id || "") + " " + String(m.label || "") + " " + String(m.provider || "") + " " + String(m.note || "")
+      if (hay.toLowerCase().indexOf(f) >= 0) out.push(m)
+    }
+    return out
+  }
+  function providerChoices() { return [["opencode", "OpenCode"], ["claude", "Claude"], ["codex", "Codex"]] }
+  function languageChoices() { return [["it", "IT"], ["pt-BR", "PT"], ["en", "EN"]] }
+  function sttChoices() {
+    return [["auto", panel.str.optAuto], ["local", panel.str.optLocal],
+            ["nemotron", panel.str.optNemotron], ["openai", panel.str.optOpenai]]
+  }
+  function routingChoices() {
+    return [["agent", panel.str.optAgent], ["assistant", panel.str.optAssistant],
+            ["jev", panel.str.optJev], ["local", panel.str.optLocale]]
+  }
+  function accessChoices() {
+    return [["ask", panel.str.optAsk], ["full", panel.str.optFull], ["off", panel.str.optOff]]
+  }
+  function speedChoices() {
+    return [[1.3, panel.str.speedSlow], [1.15, panel.str.speedNormal], [0.95, panel.str.speedFast]]
+  }
+  function fallbackChoices() {
+    return [["openvidia/qwen/qwen4-35b-a3b", "Qwen4"],
+            ["openvidia/nvidia/nemotron-3.5-lightning-30b-a3b", "Lightning"],
+            ["openvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "Nano Omni"]]
+  }
+  function draftCount() {
+    var n = 0
+    for (var k in (panel.draft || ({}))) n++
+    return n
+  }
+  function voiceChoices() {
+    if (panel.it) return [
+      ["kokoro:im_nicola", "Kokoro Nicola"],
+      ["kokoro:if_sara", "Kokoro Sara"],
+      ["auto", "Auto (Piper)"],
+      ["it_IT-riccardo-x_low", "Piper Riccardo"]
+    ]
+    if (panel.pt) return [
+      ["auto", "Auto (Piper)"],
+      ["pt_BR-faber-medium", "Piper Faber"]
+    ]
+    return [
+      ["auto", "Auto (Piper)"],
+      ["en_US-lessac-medium", "Piper Lessac"]
+    ]
+  }
+  function quote(value) {
+    return "'" + String(value).replace(/'/g, "'\\''") + "'"
+  }
+  function applySettings() {
+    var commands = []
+    var c = panel.config || ({})
+    for (var key in (panel.draft || ({}))) {
+      var value = panel.draft[key]
+      if (String(value) !== String(c[key] === undefined ? "" : c[key]))
+        commands.push("hey-er0s config set " + key + " " + panel.quote(value))
+    }
+    if (commands.length > 0) {
+      commands.push("systemctl --user restart voice-launcher.service")
+      panel.run(commands.join(" && "), false)
+    }
+    panel.settingsOpen = false
+    panel.clearDraft()
   }
 
   // --- strings -----------------------------------------------------------
@@ -165,7 +294,19 @@ Item {
     mcpEnabled: "attivo", mcpDisabled: "disponibile",
     mcpIntro: "Server MCP configurati in OpenCode: attiva o disattiva con un clic. Le modifiche sono immediate.",
     mcpClickHint: "clic per attivare/disattivare",
-    btnMarket: "MERCATO", btnBack: "‹ INDIETRO", mcpBackHint: "torna al pannello",
+    btnBack: "‹ INDIETRO", mcpBackHint: "torna al pannello",
+    settingsViewTitle: "IMPOSTAZIONI",
+    settingsViewHint: "modelli, voce, comportamento",
+    labelProvider: "PROVIDER", labelModel: "MODELLO", labelFallback: "RISERVA",
+    modelSearch: "cerca modello…", modelEmpty: "nessun modello", activeModel: "attuale",
+    labelCustom: "ALTRO MODELLO", btnUse: "USA", refreshModels: "AGGIORNA",
+    labelVoice: "VOCE", labelSpeed: "VELOCITÀ", labelAddress: "TRATTAMENTO", labelGreeting: "SALUTO",
+    labelLanguage: "LINGUA", labelListening: "ASCOLTO", labelRouting: "RISPOSTA", labelAccess: "ACCESSO",
+    applyLabel: "SALVA E APPLICA", applyHint: "riavvia Er0s con le nuove impostazioni",
+    speedSlow: "lenta", speedNormal: "naturale", speedFast: "veloce",
+    optAuto: "Auto", optLocal: "Locale", optNemotron: "Nemotron", optOpenai: "OpenAI",
+    optAgent: "Agente", optAssistant: "Assistente", optJev: "Jev", optLocale: "Locale",
+    optAsk: "Chiedi", optFull: "Pieno", optOff: "Spento",
     btnInstall: "Installa",
     footHint: "icona barra: clic apre il pannello · destro pausa 30 min · medio detta"
   }) : pt ? ({
@@ -213,7 +354,19 @@ Item {
     mcpEnabled: "ativo", mcpDisabled: "disponível",
     mcpIntro: "Servidores MCP configurados no OpenCode: ative ou desative com um clique. As mudanças são imediatas.",
     mcpClickHint: "clique para ativar/desativar",
-    btnMarket: "MERCADO", btnBack: "‹ VOLTAR", mcpBackHint: "voltar ao painel",
+    btnBack: "‹ VOLTAR", mcpBackHint: "voltar ao painel",
+    settingsViewTitle: "CONFIGURAÇÕES",
+    settingsViewHint: "modelos, voz, comportamento",
+    labelProvider: "PROVEDOR", labelModel: "MODELO", labelFallback: "RESERVA",
+    modelSearch: "buscar modelo…", modelEmpty: "nenhum modelo", activeModel: "atual",
+    labelCustom: "OUTRO MODELO", btnUse: "USAR", refreshModels: "ATUALIZAR",
+    labelVoice: "VOZ", labelSpeed: "VELOCIDADE", labelAddress: "TRATAMENTO", labelGreeting: "SAUDAÇÃO",
+    labelLanguage: "IDIOMA", labelListening: "ESCUTA", labelRouting: "RESPOSTA", labelAccess: "ACESSO",
+    applyLabel: "SALVAR E APLICAR", applyHint: "reinicia o Er0s com as novas configurações",
+    speedSlow: "lenta", speedNormal: "natural", speedFast: "rápida",
+    optAuto: "Auto", optLocal: "Local", optNemotron: "Nemotron", optOpenai: "OpenAI",
+    optAgent: "Agente", optAssistant: "Assistente", optJev: "Jev", optLocale: "Local",
+    optAsk: "Perguntar", optFull: "Total", optOff: "Desligado",
     btnInstall: "Instalar",
     footHint: "ícone da bar: clique abre o painel · direito pausa 30 min · meio dita"
   }) : ({
@@ -261,7 +414,19 @@ Item {
     mcpEnabled: "active", mcpDisabled: "available",
     mcpIntro: "MCP servers configured in OpenCode: toggle them with one click. Changes apply immediately.",
     mcpClickHint: "click to enable/disable",
-    btnMarket: "MARKET", btnBack: "‹ BACK", mcpBackHint: "back to the panel",
+    btnBack: "‹ BACK", mcpBackHint: "back to the panel",
+    settingsViewTitle: "SETTINGS",
+    settingsViewHint: "models, voice, behavior",
+    labelProvider: "PROVIDER", labelModel: "MODEL", labelFallback: "FALLBACK",
+    modelSearch: "search model…", modelEmpty: "no models", activeModel: "current",
+    labelCustom: "CUSTOM MODEL", btnUse: "USE", refreshModels: "REFRESH",
+    labelVoice: "VOICE", labelSpeed: "SPEED", labelAddress: "ADDRESS", labelGreeting: "GREETING",
+    labelLanguage: "LANGUAGE", labelListening: "LISTENING", labelRouting: "RESPONSE", labelAccess: "ACCESS",
+    applyLabel: "SAVE & APPLY", applyHint: "restarts Er0s with the new settings",
+    speedSlow: "slow", speedNormal: "natural", speedFast: "fast",
+    optAuto: "Auto", optLocal: "Local", optNemotron: "Nemotron", optOpenai: "OpenAI",
+    optAgent: "Agent", optAssistant: "Assistant", optJev: "Jev", optLocale: "Local",
+    optAsk: "Ask", optFull: "Full", optOff: "Off",
     btnInstall: "Install",
     footHint: "bar icon: click opens the panel · right-click pauses 30 min · middle-click dictates"
   })
@@ -525,12 +690,134 @@ Item {
     }
   }
 
+  component ChoiceRow: Flow {
+    id: cr
+    property var choices: []
+    property string current: ""
+    signal change(string value)
+    width: parent ? parent.width : 0
+    spacing: Style.space(6)
+
+    Repeater {
+      model: cr.choices
+      delegate: ChoiceButton {
+        text: modelData[1]
+        active: String(modelData[0]) === String(cr.current)
+        onClicked: cr.change(modelData[0])
+      }
+    }
+  }
+
+  component FieldInput: Rectangle {
+    id: fi
+    property string text: ""
+    property string hint: ""
+    signal change(string value)
+    implicitHeight: Style.space(28)
+    implicitWidth: 200
+    radius: Style.cornerRadius
+    color: Util.alpha(panel.fg, 0.04)
+    border.width: 1
+    border.color: input.activeFocus ? Commons.Color.accent : Util.alpha(panel.fg, 0.25)
+
+    TextInput {
+      id: input
+      anchors.fill: parent
+      anchors.leftMargin: Style.space(8)
+      anchors.rightMargin: Style.space(8)
+      verticalAlignment: TextInput.AlignVCenter
+      text: fi.text
+      onTextEdited: fi.change(text)
+      color: panel.fg
+      selectionColor: Util.alpha(Commons.Color.accent, 0.35)
+      selectedTextColor: panel.fg
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.bodySmall
+      clip: true
+    }
+
+    Text {
+      visible: input.text === ""
+      anchors.left: input.left
+      anchors.verticalCenter: parent.verticalCenter
+      textFormat: Text.PlainText
+      text: fi.hint
+      color: Qt.darker(panel.fg, 1.6)
+      opacity: 0.6
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.bodySmall
+    }
+  }
+
+  component FieldRow: Row {
+    id: fr
+    property string label: ""
+    property string value: ""
+    signal change(string value)
+    width: parent ? parent.width : 0
+    spacing: Style.space(10)
+
+    Text {
+      width: Style.space(128)
+      anchors.verticalCenter: parent.verticalCenter
+      textFormat: Text.PlainText
+      text: fr.label
+      color: panel.fg
+      opacity: 0.9
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.bodySmall
+    }
+    FieldInput {
+      width: fr.width - Style.space(138)
+      text: fr.value
+      hint: fr.value === "" ? fr.label : ""
+      onChange: fr.change(text)
+    }
+  }
+
   component FooterAction: PanelActionButton {
     foreground: panel.fg
     fontFamily: panel.fontFamily
     fontSize: Style.font.iconLarge
     size: Style.space(34)
     bordered: true
+  }
+
+  component ChoiceButton: Button {
+    property bool active: false
+    bordered: true
+    selected: active
+    foreground: active ? Commons.Color.accent : panel.fg
+    accent: Commons.Color.accent
+    fontFamily: panel.fontFamily
+    fontSize: Style.font.caption
+  }
+
+  component MiniLabel: Text {
+    textFormat: Text.PlainText
+    color: panel.fg
+    opacity: 0.55
+    font.family: panel.fontFamily
+    font.pixelSize: Style.font.caption
+    font.letterSpacing: 1
+    font.bold: true
+  }
+
+  component MiniCard: Rectangle {
+    default property alias body: inner.data
+    width: parent ? parent.width : 0
+    implicitHeight: inner.implicitHeight + 20
+    radius: Style.cornerRadius + 2
+    color: Util.alpha(panel.fg, 0.02)
+    border.width: 1
+    border.color: Util.alpha(panel.keysColor, 0.2)
+    Column {
+      id: inner
+      x: 10
+      y: 10
+      width: parent.width - 20
+      spacing: 5
+    }
   }
 
   // --- layout ----------------------------------------------------------------
@@ -551,7 +838,7 @@ Item {
     Item {
       width: parent.width
       height: heroLabels.implicitHeight + Style.space(6)
-      visible: !panel.marketOpen
+      visible: !panel.marketOpen && !panel.settingsOpen
 
       Text {
         id: heroIcon
@@ -670,7 +957,7 @@ Item {
 
     // ---- Quick settings: what Er0s is running with; click a chip to cycle.
     SectionCard {
-      visible: !panel.marketOpen && panel.installed
+      visible: !panel.marketOpen && !panel.settingsOpen && panel.installed
       width: parent.width
       title: panel.str.settingsTitle
       meta: panel.str.settingsMeta
@@ -850,11 +1137,337 @@ Item {
       }
     }
 
+    // ---- Impostazioni: provider, modello, voce e comportamento.
+    SectionCard {
+      id: settingsCard
+      objectName: "settingsCard"
+      visible: panel.settingsOpen && panel.installed
+      width: parent.width
+      title: panel.str.settingsViewTitle
+      meta: panel.str.settingsViewHint
+      tint: panel.keysColor
+
+      // barra superiore: torna, titolo, aggiorna modelli
+      Row {
+        width: parent.width
+        spacing: Style.space(10)
+        Button {
+          text: panel.str.btnBack
+          bordered: true
+          foreground: panel.fg
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.caption
+          onClicked: panel.closeSettings()
+        }
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: panel.str.settingsViewTitle
+          color: panel.fg
+          opacity: 0.85
+          font.family: panel.fontFamily
+          font.pixelSize: Style.font.body
+          font.bold: true
+        }
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: panel.str.settingsViewHint
+          color: Qt.darker(panel.fg, 1.5)
+          opacity: 0.65
+          font.family: panel.fontFamily
+          font.pixelSize: Style.font.caption
+        }
+        Button {
+          anchors.verticalCenter: parent.verticalCenter
+          text: panel.str.refreshModels
+          bordered: true
+          foreground: panel.fg
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.caption
+          onClicked: panel.modelsRefreshRequested()
+        }
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelProvider
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.providerChoices()
+        current: panel.field("quick_provider", "opencode")
+        onChange: panel.stage("quick_provider", value)
+      }
+
+      // Modello scelto dal vivo da `hey-er0s models json` (catalogo dei CLI).
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelModel
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      FieldInput {
+        id: modelSearch
+        width: parent.width
+        text: panel.modelFilter
+        hint: panel.str.modelSearch
+        onChange: panel.modelFilter = text
+      }
+      ListView {
+        id: modelList
+        width: parent.width
+        height: 140
+        clip: true
+        model: panel.filteredModels()
+        spacing: Style.space(4)
+        delegate: Row {
+          width: modelList.width
+          height: 26
+          spacing: Style.space(8)
+          ChoiceButton {
+            text: modelData.label || modelData.id
+            active: String(modelData.id) === String(panel.field(panel.modelKey(), ""))
+            width: modelList.width - Style.space(120)
+            fontSize: Style.font.bodySmall
+            onClicked: panel.stage(panel.modelKey(), modelData.id)
+          }
+          Text {
+            textFormat: Text.PlainText
+            visible: modelData.note !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: modelData.note
+            color: Qt.darker(panel.fg, 1.5)
+            opacity: 0.65
+            font.family: panel.fontFamily
+            font.pixelSize: Style.font.caption
+          }
+        }
+      }
+      Text {
+        width: parent.width
+        visible: panel.filteredModels().length === 0
+        textFormat: Text.PlainText
+        text: panel.str.modelEmpty
+        color: Qt.darker(panel.fg, 1.5)
+        opacity: 0.65
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.bodySmall
+      }
+      FieldRow {
+        width: parent.width
+        label: panel.str.labelCustom
+        value: String(panel.field(panel.modelKey(), ""))
+        onChange: panel.stage(panel.modelKey(), value)
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelFallback
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+        visible: panel.field("quick_provider", "opencode") === "opencode"
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.fallbackChoices()
+        current: String(panel.field("opencode_fallback_model", ""))
+        onChange: panel.stage("opencode_fallback_model", value)
+        visible: panel.field("quick_provider", "opencode") === "opencode"
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelVoice
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.voiceChoices()
+        current: String(panel.field("voice", "auto"))
+        onChange: panel.stage("voice", value)
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelSpeed
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.speedChoices()
+        current: String(panel.field("voice_length_scale", 1.15))
+        onChange: panel.stage("voice_length_scale", value)
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelLanguage
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.languageChoices()
+        current: String(panel.field("language", "it"))
+        onChange: panel.stage("language", value)
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelListening
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.sttChoices()
+        current: String(panel.field("stt_provider", "auto"))
+        onChange: panel.stage("stt_provider", value)
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelRouting
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.routingChoices()
+        current: String(panel.field("routing_mode", "agent"))
+        onChange: panel.stage("routing_mode", value)
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.labelAccess
+        color: panel.fg
+        opacity: 0.85
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        topPadding: Style.space(6)
+        bottomPadding: Style.space(2)
+      }
+      ChoiceRow {
+        width: parent.width
+        choices: panel.accessChoices()
+        current: String(panel.field("system_access", "ask"))
+        onChange: panel.stage("system_access", value)
+      }
+
+      FieldRow {
+        width: parent.width
+        label: panel.str.labelAddress
+        value: String(panel.field("address", ""))
+        onChange: panel.stage("address", value)
+      }
+      FieldRow {
+        width: parent.width
+        label: panel.str.labelGreeting
+        value: String(panel.field("greeting", ""))
+        onChange: panel.stage("greeting", value)
+      }
+
+      Row {
+        width: parent.width
+        spacing: Style.space(10)
+        topPadding: Style.space(8)
+        Button {
+          objectName: "btnApply"
+          width: parent.width / 2 - Style.space(5)
+          text: panel.str.applyLabel
+          bordered: true
+          selected: panel.draftCount() > 0
+          foreground: panel.draftCount() > 0 ? Commons.Color.accent : panel.fg
+          accent: Commons.Color.accent
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.bodySmall
+          enabled: panel.draftCount() > 0
+          opacity: enabled ? 1.0 : 0.5
+          onClicked: panel.applySettings()
+        }
+        Button {
+          width: parent.width / 2 - Style.space(5)
+          text: panel.str.btnBack
+          bordered: true
+          foreground: panel.fg
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.bodySmall
+          onClicked: panel.closeSettings()
+        }
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.str.applyHint
+        color: Qt.darker(panel.fg, 1.5)
+        opacity: 0.6
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        wrapMode: Text.WordWrap
+        topPadding: Style.space(6)
+      }
+    }
+
     // ---- Last exchanges: what was said recently (jarvis-state.json).
     SectionCard {
       id: historyCard
       objectName: "historyCard"
-      visible: !panel.marketOpen && panel.installed && panel.hasHistory
+      visible: !panel.marketOpen && !panel.settingsOpen && panel.installed && panel.hasHistory
       width: parent.width
       title: panel.str.historyTitle
       tint: panel.voiceColor
@@ -901,7 +1514,7 @@ Item {
       tint: panel.voiceColor
       meta: "“hey er0s”"
       metaColor: panel.voiceColor
-      visible: !panel.marketOpen
+      visible: !panel.marketOpen && !panel.settingsOpen
 
       Text {
         textFormat: Text.PlainText
@@ -925,7 +1538,7 @@ Item {
     Row {
       width: parent.width
       spacing: panel.colGap
-      visible: !panel.marketOpen
+      visible: !panel.marketOpen && !panel.settingsOpen
 
       SectionCard {
         id: dictCard
@@ -989,11 +1602,11 @@ Item {
       }
     }
 
-    PanelSeparator { foreground: panel.fg; visible: !panel.marketOpen && panel.installed }
+    PanelSeparator { foreground: panel.fg; visible: !panel.marketOpen && !panel.settingsOpen && panel.installed }
 
     // ---- Footer: icon actions centered, hint below.
     Column {
-      visible: !panel.marketOpen && panel.installed
+      visible: !panel.marketOpen && !panel.settingsOpen && panel.installed
       width: parent.width
       spacing: Style.space(8)
 
@@ -1061,20 +1674,18 @@ Item {
           onClicked: panel.run("xdg-terminal-exec hey-er0s log", true)
         }
         FooterAction {
+          objectName: "btnSettings"
           iconText: "󰒓"
           hoverColor: panel.keysColor
           tooltipText: panel.str.tipConfig
-          onClicked: panel.run("hey-er0s config", true)
+          onClicked: panel.openSettings()
         }
-        Button {
+        FooterAction {
           objectName: "btnMarket"
-          text: panel.str.btnMarket
-          bordered: true
-          foreground: panel.fg
-          fontFamily: panel.fontFamily
-          fontSize: Style.font.caption
-          anchors.verticalCenter: parent.verticalCenter
-          onClicked: panel.marketOpen = true
+          iconText: "󰄐"
+          hoverColor: panel.voiceColor
+          tooltipText: panel.str.mcpTitle
+          onClicked: panel.openMarket()
         }
       }
 

@@ -27,7 +27,9 @@ JARVIS = str(Path(__file__).resolve().parent / "jarvis")
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
 DICTATING_FILE = RUNTIME_DIR / "jarvis-dictating"
 STATE_FILE = RUNTIME_DIR / "jarvis-state.json"
-CONFIG_KEYS = ("language", "stt_provider", "quick_provider", "routing_mode", "system_access")
+CONFIG_KEYS = ("language", "stt_provider", "quick_provider", "routing_mode", "system_access",
+               "voice", "voice_length_scale", "address", "greeting", "opencode_model",
+               "claude_quick_model", "codex_model", "opencode_fallback_model")
 
 
 def app_dir(argv: list[str]) -> Path:
@@ -52,7 +54,9 @@ class Bridge(QObject):
         self._config: dict[str, str] = {}
         self._history: list[dict[str, str]] = []
         self._mcp_tools: list[dict] = []
+        self._models: list[dict] = []
         self._last_probe = 0.0
+        self._models_loaded = False
 
     def _jarvis(self, *args: str) -> str:
         try:
@@ -94,12 +98,28 @@ class Bridge(QObject):
                 self._mcp_tools = parsed if isinstance(parsed, list) else []
             except (json.JSONDecodeError, ValueError):
                 self._mcp_tools = []
+            if not self._models_loaded:
+                self._load_models()
+        self.changed.emit()
+
+    def _load_models(self) -> None:
+        try:
+            parsed = json.loads(self._jarvis("models", "json") or "[]")
+            self._models = parsed if isinstance(parsed, list) else []
+            self._models_loaded = True
+        except (json.JSONDecodeError, ValueError):
+            self._models = []
+
+    @Slot()
+    def refreshModels(self) -> None:
+        self._load_models()
         self.changed.emit()
 
     @Slot(str)
     def run(self, cmd: str) -> None:
         subprocess.Popen(["bash", "-c", cmd],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self._last_probe = 0.0
         QTimer.singleShot(700, self.poll)
 
     serviceState = Property(str, lambda self: self._state, notify=changed)
@@ -110,6 +130,7 @@ class Bridge(QObject):
     config = Property("QVariant", lambda self: self._config, notify=changed)
     history = Property("QVariant", lambda self: self._history, notify=changed)
     mcpTools = Property("QVariant", lambda self: self._mcp_tools, notify=changed)
+    models = Property("QVariant", lambda self: self._models, notify=changed)
 
 
 def main() -> int:

@@ -27,9 +27,11 @@ Window {
     config: bridge.config
     history: bridge.history
     mcpTools: bridge.mcpTools
+    models: bridge.models
     onRunRequested: function(cmd, close) {
       bridge.run(cmd)
     }
+    onModelsRefreshRequested: bridge.refreshModels()
     onCloseRequested: win.close()
   }
 }
